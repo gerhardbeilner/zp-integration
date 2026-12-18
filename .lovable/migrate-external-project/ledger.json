@@ -89,5 +89,12 @@
     "outcome": "verify",
     "status": "partial",
     "next_action": "Build OK; 369 tests in 60 files passed. Two standalone-runtime suites need compatible Chromium/PostgreSQL installations; existing-user login not tested."
+  },
+  {
+    "capability": "GitHub delivery",
+    "source": "supabase/ and db-migrations/ original archive paths; scripts/deploy.sh",
+    "outcome": "preserve",
+    "status": "awaiting_owner_connection",
+    "next_action": "Original paths restored byte-for-byte (231 files). Owner connects GitHub via Project settings \u2192 Git (creates a new private repository), then uses its URL as REPO_URL on the existing server. No external deployment or SQL execution performed."
   }
 ]

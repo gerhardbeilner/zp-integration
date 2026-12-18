@@ -14,7 +14,7 @@ beforeAll(async()=>{
  `);
  // Inspect the actual local fixture schema before applying the staged migration.
  const inspected=await db.query(`SELECT table_name FROM information_schema.tables WHERE table_schema='storage'`);expect(inspected.rows.length).toBe(2);
- await db.exec(await readFile(new URL('../../import-reference/supabase/manual-migrations/20261216000000_sandbox_automation.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../../supabase/manual-migrations/20261216000000_sandbox_automation.sql',import.meta.url),'utf8'));
 },30000);
 afterAll(async()=>{await db?.close();});
 beforeEach(async()=>{

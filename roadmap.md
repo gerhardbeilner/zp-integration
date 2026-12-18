@@ -1,5 +1,8 @@
 # ZIP-Import
 
+- [x] Serverdateien bytegenau mit der ZIP abgleichen und Originalpfade für Deploy wiederherstellen.
+- [x] Testpfade wieder an die Originalstruktur anpassen und Auslieferung über GitHub dokumentieren.
+- [ ] GitHub-Verbindung herstellen und neue Repository-Adresse beim Server-Deploy verwenden — wartet auf den Projekteigentümer in Projekteinstellungen → Git.
 - [x] Quelle prüfen und Entscheidung für bestehenden Server übernehmen.
 - [x] Portalquellen, Originalmedien und Referenzdateien übernehmen.
 - [x] Öffentlichen Schlüssel aus ZIP anbinden; Anmeldedienst antwortet mit HTTP 200.
