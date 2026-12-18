@@ -3,91 +3,91 @@
     "capability": "code",
     "source": "src",
     "outcome": "import",
-    "status": "pending",
-    "next_action": "Import and verify portal"
+    "status": "verified_preview",
+    "next_action": "Imported portal renders on desktop/mobile; protected and external capabilities still need live verification."
   },
   {
     "capability": "schema",
     "source": "supabase/manual-migrations",
     "outcome": "retain_external",
-    "status": "pending",
-    "next_action": "Do not execute; verify server schema if needed"
+    "status": "retained_unmodified",
+    "next_action": "No external schema, job, endpoint URL or DNS changes made; production runtime not inspected."
   },
   {
     "capability": "records",
     "source": "external server",
     "outcome": "retain_external",
-    "status": "pending",
-    "next_action": "Verify authorized read with server key"
+    "status": "blocked",
+    "next_action": "Retained on external server; needs authorized signed-in verification, no records or files migrated."
   },
   {
     "capability": "auth identities",
     "source": "self-hosted Supabase",
     "outcome": "retain_external",
-    "status": "pending",
-    "next_action": "Verify existing login; no account migration"
+    "status": "partial",
+    "next_action": "Existing auth health endpoint returned HTTP 200 using public config; owner must verify login with an existing account."
   },
   {
     "capability": "authorization",
     "source": "auth middleware and roles",
     "outcome": "preserve",
-    "status": "pending",
-    "next_action": "Run tests and verify role access when signed in"
+    "status": "partial",
+    "next_action": "Source security tests passed; live role isolation needs authorized account verification."
   },
   {
     "capability": "uploaded file bytes",
     "source": "external storage",
     "outcome": "retain_external",
-    "status": "pending",
-    "next_action": "Verify authorized access"
+    "status": "blocked",
+    "next_action": "Retained on external server; needs authorized signed-in verification, no records or files migrated."
   },
   {
     "capability": "external providers",
     "source": "mail SMS AI integrations",
     "outcome": "preserve",
-    "status": "pending",
-    "next_action": "Keys and safe provider verification required"
+    "status": "blocked",
+    "next_action": "Providers preserved in source; privileged credentials and safe test authorization required. No messages/payments/jobs triggered."
   },
   {
     "capability": "public endpoints",
     "source": "src/routes/api",
     "outcome": "import",
-    "status": "pending",
-    "next_action": "Verify caller guards and preserve external URLs"
+    "status": "imported_unverified",
+    "next_action": "Source handlers imported; no cutover of existing external callers, end-to-end checks pending."
   },
   {
     "capability": "callbacks and webhooks",
     "source": "existing external endpoints",
     "outcome": "retain_external",
-    "status": "pending",
-    "next_action": "No cutover until authorized"
+    "status": "retained_unmodified",
+    "next_action": "No external schema, job, endpoint URL or DNS changes made; production runtime not inspected."
   },
   {
     "capability": "schedules",
     "source": "existing server jobs",
     "outcome": "retain_external",
-    "status": "pending",
-    "next_action": "Do not duplicate jobs"
+    "status": "retained_unmodified",
+    "next_action": "No external schema, job, endpoint URL or DNS changes made; production runtime not inspected."
   },
   {
     "capability": "secrets",
     "source": "external server configuration",
     "outcome": "configure",
-    "status": "blocked",
-    "next_action": "Public key and privileged keys not provided"
+    "status": "partial",
+    "next_action": "Public anon key recovered from supplied archive and configured; service role key absent and secure entry declined."
   },
   {
     "capability": "cutover",
     "source": "domains and callers",
     "outcome": "retain_external",
-    "status": "pending",
-    "next_action": "No DNS or production changes"
+    "status": "retained_unmodified",
+    "next_action": "No external schema, job, endpoint URL or DNS changes made; production runtime not inspected."
   },
   {
     "capability": "verification",
     "source": "source tests and browser",
     "outcome": "verify",
-    "status": "pending",
-    "next_action": "Run available checks"
+    "status": "partial",
+    "next_action": "Build OK; 369 tests in 60 files passed. Two standalone-runtime suites need compatible Chromium/PostgreSQL installations; existing-user login not tested."
   }
 ]
