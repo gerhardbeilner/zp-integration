@@ -1,3 +1,4 @@
+import { isPortalConfigured } from "@/lib/portal-connection";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -7,11 +8,19 @@ import {
   HeadContent,
   Scripts,
   type ErrorComponentProps,
+  useLocation,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { TenantProvider } from "@/contexts/TenantContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as SonnerToaster } from "@/components/ui/sonner";
+import { usePresenceBroadcast } from "@/hooks/use-presence";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 function NotFoundComponent() {
   return (
@@ -75,28 +84,33 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Mitarbeiter Portal" },
+      { name: "description", content: "Mitarbeiter Portal – Onboarding, Verträge und Aufgaben." },
+      { name: "author", content: "Mitarbeiter Portal" },
+      { property: "og:title", content: "Mitarbeiter Portal" },
+      { property: "og:description", content: "Mitarbeiter Portal – Onboarding, Verträge und Aufgaben." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Mitarbeiter Portal" },
+      { name: "twitter:description", content: "Mitarbeiter Portal – Onboarding, Verträge und Aufgaben." },
+      { name: "google", content: "notranslate" },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap",
+      },
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
+
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -106,7 +120,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="de" translate="no">
       <head>
         <HeadContent />
       </head>
@@ -120,11 +134,35 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const unavailable = !isPortalConfigured() && !["/", "/login", "/portal-designs"].includes(pathname);
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <ThemeProvider>
+        <TenantProvider>
+          <AuthProvider>
+            <PresenceMount />
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <TooltipProvider delayDuration={200}>{unavailable ? (
+              <main className="min-h-screen flex items-center justify-center bg-background p-6">
+                <section className="max-w-md space-y-4 rounded-xl border bg-card p-8">
+                  <h1 className="text-xl font-semibold">Serververbindung noch nicht eingerichtet</h1>
+                  <p className="text-muted-foreground">Für diese Seite fehlen noch die Zugriffsschlüssel Ihres bestehenden Servers. Ihre Daten und Benutzerkonten bleiben dort.</p>
+                  <Link to="/login" className="text-primary underline">Zur Anmeldung</Link>
+                </section>
+              </main>
+            ) : <Outlet />}</TooltipProvider>
+            <Toaster />
+            <SonnerToaster />
+          </AuthProvider>
+        </TenantProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
+}
+
+function PresenceMount() {
+  usePresenceBroadcast();
+  return null;
 }

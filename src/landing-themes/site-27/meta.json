@@ -1,0 +1,64 @@
+{
+  "id": "site-27",
+  "kind": "site",
+  "standard": "premium-theme-v1",
+  "name": "Die IT Jobs – IT-4-red. GmbH",
+  "description": "Originalwebsite premium-digital-experience mit großer Typografie, neutralen Farben und Karriere-Seite. Eigenes Bewerbungsformular direkt auf der Seite, Konto entsteht im Portal.",
+  "colors": {
+    "primary": "#282a2f",
+    "secondary": "#efeeeb"
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "",
+      "title": "Die IT Jobs – Karriere bei IT-4-red. GmbH",
+      "seo_title": "Die IT Jobs – Karriere bei IT-4-red. GmbH",
+      "seo_description": "Wir suchen IT-Mitarbeiter für unser eigenes Team bei der IT-4-red. GmbH in Hamburg. Bewerben Sie sich direkt bei uns."
+    },
+    {
+      "id": "karriere",
+      "slug": "karriere",
+      "title": "Karriere – Die IT Jobs",
+      "seo_title": "Karriere – Die IT Jobs",
+      "seo_description": "Wir suchen IT-Mitarbeiter für unser eigenes Team bei der IT-4-red. GmbH in Hamburg. Bewerben Sie sich direkt bei uns."
+    },
+    {
+      "id": "bewerbung",
+      "slug": "bewerbung",
+      "title": "Ihr nächster Schritt.",
+      "seo_title": "Ihr nächster Schritt.",
+      "seo_description": "Wir suchen IT-Mitarbeiter für unser eigenes Team bei der IT-4-red. GmbH in Hamburg. Bewerben Sie sich direkt bei uns."
+    },
+    {
+      "id": "impressum",
+      "slug": "impressum",
+      "title": "Impressum – Die IT Jobs",
+      "seo_title": "Impressum – Die IT Jobs",
+      "seo_description": "Wir suchen IT-Mitarbeiter für unser eigenes Team bei der IT-4-red. GmbH in Hamburg. Bewerben Sie sich direkt bei uns."
+    }
+  ],
+  "slots": [
+    {
+      "key": "contact_email",
+      "label": "Kontakt-E-Mail",
+      "type": "text",
+      "group": "Kontakt",
+      "default": "info@dieit-jobs.com"
+    },
+    {
+      "key": "contact_address",
+      "label": "Kontaktadresse",
+      "type": "text",
+      "group": "Kontakt",
+      "default": "Christoph-Probst-Weg 3 · 20251 Hamburg"
+    },
+    {
+      "key": "legal_impressum",
+      "label": "Impressum (Originalwebsite)",
+      "type": "longtext",
+      "group": "Rechtstexte",
+      "default": "<div class=\"mx-auto max-w-3xl px-5 pb-28 pt-40 md:px-8\"><div class=\"\"><p class=\"font-mono text-xs uppercase tracking-[0.25em] text-primary\">Rechtliches</p><h1 class=\"mt-4 text-6xl font-extrabold tracking-[-0.04em] md:text-8xl\">Impressum</h1></div><div class=\"mt-16 grid gap-12 border-t-2 border-border pt-12 sm:grid-cols-2\"><section><h2 class=\"font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground\">Anbieter</h2><address class=\"mt-4 text-lg not-italic leading-relaxed\">IT-4-red. GmbH<br/>c/o Foto-Allianz<br/>Christoph-Probst-Weg 3<br/>20251 Hamburg<br/>Deutschland</address></section><section><h2 class=\"font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground\">Kontakt</h2><p class=\"mt-4 text-lg leading-relaxed\"><a href=\"mailto:info@dieit-jobs.com\" class=\"transition-colors hover:text-primary\">info@dieit-jobs.com</a><br/><a href=\"https://dieit-jobs.com\" class=\"transition-colors hover:text-primary\">dieit-jobs.com</a></p></section><section><h2 class=\"font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground\">Registereintrag</h2><p class=\"mt-4 text-lg leading-relaxed\">Amtsgericht Hamburg<br/>HRB 173990<br/>EUID: DEK1101R.HRB173990</p></section></div></div>"
+    }
+  ]
+}

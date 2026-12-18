@@ -1,0 +1,3 @@
+# scripts
+- scripts/deploy.sh syncs the backend before switching releases: pending supabase/manual-migrations and changed supabase/functions go over SSH (BACKEND_SSH), tracked in the backend's .migrations-applied plus the portal's .deploy-migrations-applied; any failure or unknown state aborts with the old release active. Why: new portal code must never run against a backend that lacks its changes, and nothing may be applied twice.
+- After a healthy switch, deploy.sh flags changed src/landing-themes for all landing servers via themes_resync_requested_at; failure only warns. Why: theme fixes must reach live sites without a separate sync, but must never roll back a working portal.

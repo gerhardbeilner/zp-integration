@@ -10,33 +10,1313 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EmployeeRouteImport } from './routes/_employee'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BewerbungenRouteImport } from './routes/bewerbungen'
+import { Route as DatenschutzRouteImport } from './routes/datenschutz'
+import { Route as DesignVorschauRouteImport } from './routes/design-vorschau'
+import { Route as ImpressumRouteImport } from './routes/impressum'
+import { Route as InterviewTestRouteImport } from './routes/interview-test'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as PortalDesignsRouteImport } from './routes/portal-designs'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TtsTestRouteImport } from './routes/tts-test'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
+import { Route as EmployeeAppointmentsRouteImport } from './routes/_employee/appointments'
+import { Route as EmployeeChatRouteImport } from './routes/_employee/chat'
+import { Route as EmployeeCompleteProfileRouteImport } from './routes/_employee/complete-profile'
+import { Route as EmployeeContractRouteImport } from './routes/_employee/contract'
+import { Route as EmployeeDashboardRouteImport } from './routes/_employee/dashboard'
+import { Route as EmployeeDocumentsRouteImport } from './routes/_employee/documents'
+import { Route as EmployeeEarningsRouteImport } from './routes/_employee/earnings'
+import { Route as EmployeeFaqRouteImport } from './routes/_employee/faq'
+import { Route as EmployeeNotificationsRouteImport } from './routes/_employee/notifications'
+import { Route as EmployeeOnboardingRouteImport } from './routes/_employee/onboarding'
+import { Route as EmployeePersonalDataRouteImport } from './routes/_employee/personal-data'
+import { Route as EmployeeSettingsRouteImport } from './routes/_employee/settings'
+import { Route as EmployeeSmsRouteImport } from './routes/_employee/sms'
+import { Route as EmployeeTasksRouteImport } from './routes/_employee/tasks'
+import { Route as EmployeeVerificationRouteImport } from './routes/_employee/verification'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminActivityRouteImport } from './routes/admin.activity'
+import { Route as AdminAiSettingsRouteImport } from './routes/admin.ai-settings'
+import { Route as AdminAnrufeRouteImport } from './routes/admin.anrufe'
+import { Route as AdminAppointmentsRouteImport } from './routes/admin.appointments'
+import { Route as AdminAutomationRouteImport } from './routes/admin.automation'
+import { Route as AdminAutomatischeMailsRouteImport } from './routes/admin.automatische-mails'
+import { Route as AdminBewerbungenRouteImport } from './routes/admin.bewerbungen'
+import { Route as AdminBotsRouteImport } from './routes/admin.bots'
+import { Route as AdminCalendlyRouteImport } from './routes/admin.calendly'
+import { Route as AdminChatRouteImport } from './routes/admin.chat'
+import { Route as AdminChatFaqRouteImport } from './routes/admin.chat-faq'
+import { Route as AdminContractsRouteImport } from './routes/admin.contracts'
+import { Route as AdminFaqRouteImport } from './routes/admin.faq'
+import { Route as AdminFragenStreckeRouteImport } from './routes/admin.fragen-strecke'
+import { Route as AdminInfrastructureRouteImport } from './routes/admin.infrastructure'
+import { Route as AdminKycRouteImport } from './routes/admin.kyc'
+import { Route as AdminLandingGeneratorRouteImport } from './routes/admin.landing-generator'
+import { Route as AdminLeadMailingRouteImport } from './routes/admin.lead-mailing'
+import { Route as AdminLeadPostfachRouteImport } from './routes/admin.lead-postfach'
+import { Route as AdminMitarbeiterRouteImport } from './routes/admin.mitarbeiter'
+import { Route as AdminPartnerCompaniesRouteImport } from './routes/admin.partner-companies'
+import { Route as AdminPersonenRouteImport } from './routes/admin.personen'
+import { Route as AdminPostRouteImport } from './routes/admin.post'
+import { Route as AdminPostfachRouteImport } from './routes/admin.postfach'
+import { Route as AdminReviewsRouteImport } from './routes/admin.reviews'
+import { Route as AdminRevisionsRouteImport } from './routes/admin.revisions'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminSmsRouteImport } from './routes/admin.sms'
+import { Route as AdminStatistikenRouteImport } from './routes/admin.statistiken'
+import { Route as AdminTenantsRouteImport } from './routes/admin.tenants'
+import { Route as AdminTodoRouteImport } from './routes/admin.todo'
+import { Route as AdminTransactionsRouteImport } from './routes/admin.transactions'
+import { Route as AdminUploadsRouteImport } from './routes/admin.uploads'
+import { Route as AdminVermittlungRouteImport } from './routes/admin.vermittlung'
+import { Route as AdminWebidSimRouteImport } from './routes/admin.webid-sim'
+import { Route as AdminWhatsappRouteImport } from './routes/admin.whatsapp'
+import { Route as AuthConfirmedRouteImport } from './routes/auth.confirmed'
+import { Route as BewerbungIndexRouteImport } from './routes/bewerbung.index'
+import { Route as BewerbungVerbindenRouteImport } from './routes/bewerbung.verbinden'
+import { Route as FragenTokenRouteImport } from './routes/fragen.$token'
+import { Route as InterviewAppIdRouteImport } from './routes/interview.$appId'
+import { Route as TerminTokenRouteImport } from './routes/termin.$token'
+import { Route as EmployeeTasksAssignmentIdRouteImport } from './routes/_employee/tasks.$assignmentId'
+import { Route as AdminAssignmentsAssignmentIdRouteImport } from './routes/admin.assignments.$assignmentId'
+import { Route as AdminPersonenIdRouteImport } from './routes/admin.personen.$id'
+import { Route as AdminTasksIndexRouteImport } from './routes/admin.tasks.index'
+import { Route as ApiPublicAiChatRouteImport } from './routes/api/public/ai-chat'
+import { Route as ApiPublicApplicationByTokenRouteImport } from './routes/api/public/application-by-token'
+import { Route as ApiPublicApplicationLookupRouteImport } from './routes/api/public/application-lookup'
+import { Route as ApiPublicApplicationsRouteImport } from './routes/api/public/applications'
+import { Route as ApiPublicAutoAssignCronRouteImport } from './routes/api/public/auto-assign-cron'
+import { Route as ApiPublicAutoRemindersCronRouteImport } from './routes/api/public/auto-reminders-cron'
+import { Route as ApiPublicBookingRouteImport } from './routes/api/public/booking'
+import { Route as ApiPublicBotRecorderScriptRouteImport } from './routes/api/public/bot-recorder-script'
+import { Route as ApiPublicBotRecordingsRouteImport } from './routes/api/public/bot-recordings'
+import { Route as ApiPublicContactRouteImport } from './routes/api/public/contact'
+import { Route as ApiPublicDomainHealthCronRouteImport } from './routes/api/public/domain-health-cron'
+import { Route as ApiPublicInterviewChatRouteImport } from './routes/api/public/interview-chat'
+import { Route as ApiPublicInterviewVoiceRouteImport } from './routes/api/public/interview-voice'
+import { Route as ApiPublicInvitePrefillRouteImport } from './routes/api/public/invite-prefill'
+import { Route as ApiPublicLandingServerBootstrapRouteImport } from './routes/api/public/landing-server-bootstrap'
+import { Route as ApiPublicLandingServerHeartbeatRouteImport } from './routes/api/public/landing-server-heartbeat'
+import { Route as ApiPublicLeadMailingCronRouteImport } from './routes/api/public/lead-mailing-cron'
+import { Route as ApiPublicPortalRemindersCronRouteImport } from './routes/api/public/portal-reminders-cron'
+import { Route as ApiPublicResendWebhookRouteImport } from './routes/api/public/resend-webhook'
+import { Route as ApiPublicSmsPollCronRouteImport } from './routes/api/public/sms-poll-cron'
+import { Route as ApiPublicTtsTestRouteImport } from './routes/api/public/tts-test'
+import { Route as ApiPublicTwilioSmsInboundRouteImport } from './routes/api/public/twilio-sms-inbound'
+import { Route as InterviewVoiceAppIdRouteImport } from './routes/interview.voice.$appId'
+import { Route as TerminBuchenTokenRouteImport } from './routes/termin.buchen.$token'
+import { Route as EmployeeTasksAssignmentIdWebidRouteImport } from './routes/_employee/tasks_.$assignmentId.webid'
+import { Route as AdminTasksBuilderTemplateIdRouteImport } from './routes/admin.tasks.builder.$templateId'
+import { Route as ApiPublicLandingServerFilesSplatRouteImport } from './routes/api/public/landing-server-files.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmployeeRoute = EmployeeRouteImport.update({
+  id: '/_employee',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BewerbungenRoute = BewerbungenRouteImport.update({
+  id: '/bewerbungen',
+  path: '/bewerbungen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DatenschutzRoute = DatenschutzRouteImport.update({
+  id: '/datenschutz',
+  path: '/datenschutz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignVorschauRoute = DesignVorschauRouteImport.update({
+  id: '/design-vorschau',
+  path: '/design-vorschau',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImpressumRoute = ImpressumRouteImport.update({
+  id: '/impressum',
+  path: '/impressum',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InterviewTestRoute = InterviewTestRouteImport.update({
+  id: '/interview-test',
+  path: '/interview-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalDesignsRoute = PortalDesignsRouteImport.update({
+  id: '/portal-designs',
+  path: '/portal-designs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TtsTestRoute = TtsTestRouteImport.update({
+  id: '/tts-test',
+  path: '/tts-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmployeeAppointmentsRoute = EmployeeAppointmentsRouteImport.update({
+  id: '/appointments',
+  path: '/appointments',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeChatRoute = EmployeeChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeCompleteProfileRoute = EmployeeCompleteProfileRouteImport.update({
+  id: '/complete-profile',
+  path: '/complete-profile',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeContractRoute = EmployeeContractRouteImport.update({
+  id: '/contract',
+  path: '/contract',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeDashboardRoute = EmployeeDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeDocumentsRoute = EmployeeDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeEarningsRoute = EmployeeEarningsRouteImport.update({
+  id: '/earnings',
+  path: '/earnings',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeFaqRoute = EmployeeFaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeNotificationsRoute = EmployeeNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeOnboardingRoute = EmployeeOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeePersonalDataRoute = EmployeePersonalDataRouteImport.update({
+  id: '/personal-data',
+  path: '/personal-data',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeSettingsRoute = EmployeeSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeSmsRoute = EmployeeSmsRouteImport.update({
+  id: '/sms',
+  path: '/sms',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeTasksRoute = EmployeeTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeVerificationRoute = EmployeeVerificationRouteImport.update({
+  id: '/verification',
+  path: '/verification',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminActivityRoute = AdminActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAiSettingsRoute = AdminAiSettingsRouteImport.update({
+  id: '/ai-settings',
+  path: '/ai-settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAnrufeRoute = AdminAnrufeRouteImport.update({
+  id: '/anrufe',
+  path: '/anrufe',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAppointmentsRoute = AdminAppointmentsRouteImport.update({
+  id: '/appointments',
+  path: '/appointments',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAutomationRoute = AdminAutomationRouteImport.update({
+  id: '/automation',
+  path: '/automation',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAutomatischeMailsRoute = AdminAutomatischeMailsRouteImport.update({
+  id: '/automatische-mails',
+  path: '/automatische-mails',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBewerbungenRoute = AdminBewerbungenRouteImport.update({
+  id: '/bewerbungen',
+  path: '/bewerbungen',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBotsRoute = AdminBotsRouteImport.update({
+  id: '/bots',
+  path: '/bots',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCalendlyRoute = AdminCalendlyRouteImport.update({
+  id: '/calendly',
+  path: '/calendly',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminChatRoute = AdminChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminChatFaqRoute = AdminChatFaqRouteImport.update({
+  id: '/chat-faq',
+  path: '/chat-faq',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContractsRoute = AdminContractsRouteImport.update({
+  id: '/contracts',
+  path: '/contracts',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFaqRoute = AdminFaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFragenStreckeRoute = AdminFragenStreckeRouteImport.update({
+  id: '/fragen-strecke',
+  path: '/fragen-strecke',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInfrastructureRoute = AdminInfrastructureRouteImport.update({
+  id: '/infrastructure',
+  path: '/infrastructure',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminKycRoute = AdminKycRouteImport.update({
+  id: '/kyc',
+  path: '/kyc',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLandingGeneratorRoute = AdminLandingGeneratorRouteImport.update({
+  id: '/landing-generator',
+  path: '/landing-generator',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLeadMailingRoute = AdminLeadMailingRouteImport.update({
+  id: '/lead-mailing',
+  path: '/lead-mailing',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLeadPostfachRoute = AdminLeadPostfachRouteImport.update({
+  id: '/lead-postfach',
+  path: '/lead-postfach',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMitarbeiterRoute = AdminMitarbeiterRouteImport.update({
+  id: '/mitarbeiter',
+  path: '/mitarbeiter',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPartnerCompaniesRoute = AdminPartnerCompaniesRouteImport.update({
+  id: '/partner-companies',
+  path: '/partner-companies',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPersonenRoute = AdminPersonenRouteImport.update({
+  id: '/personen',
+  path: '/personen',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPostRoute = AdminPostRouteImport.update({
+  id: '/post',
+  path: '/post',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPostfachRoute = AdminPostfachRouteImport.update({
+  id: '/postfach',
+  path: '/postfach',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReviewsRoute = AdminReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRevisionsRoute = AdminRevisionsRouteImport.update({
+  id: '/revisions',
+  path: '/revisions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSmsRoute = AdminSmsRouteImport.update({
+  id: '/sms',
+  path: '/sms',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminStatistikenRoute = AdminStatistikenRouteImport.update({
+  id: '/statistiken',
+  path: '/statistiken',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTenantsRoute = AdminTenantsRouteImport.update({
+  id: '/tenants',
+  path: '/tenants',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTodoRoute = AdminTodoRouteImport.update({
+  id: '/todo',
+  path: '/todo',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTransactionsRoute = AdminTransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUploadsRoute = AdminUploadsRouteImport.update({
+  id: '/uploads',
+  path: '/uploads',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminVermittlungRoute = AdminVermittlungRouteImport.update({
+  id: '/vermittlung',
+  path: '/vermittlung',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminWebidSimRoute = AdminWebidSimRouteImport.update({
+  id: '/webid-sim',
+  path: '/webid-sim',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminWhatsappRoute = AdminWhatsappRouteImport.update({
+  id: '/whatsapp',
+  path: '/whatsapp',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AuthConfirmedRoute = AuthConfirmedRouteImport.update({
+  id: '/auth/confirmed',
+  path: '/auth/confirmed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BewerbungIndexRoute = BewerbungIndexRouteImport.update({
+  id: '/bewerbung/',
+  path: '/bewerbung/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BewerbungVerbindenRoute = BewerbungVerbindenRouteImport.update({
+  id: '/bewerbung/verbinden',
+  path: '/bewerbung/verbinden',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FragenTokenRoute = FragenTokenRouteImport.update({
+  id: '/fragen/$token',
+  path: '/fragen/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InterviewAppIdRoute = InterviewAppIdRouteImport.update({
+  id: '/interview/$appId',
+  path: '/interview/$appId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TerminTokenRoute = TerminTokenRouteImport.update({
+  id: '/termin/$token',
+  path: '/termin/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmployeeTasksAssignmentIdRoute =
+  EmployeeTasksAssignmentIdRouteImport.update({
+    id: '/$assignmentId',
+    path: '/$assignmentId',
+    getParentRoute: () => EmployeeTasksRoute,
+  } as any)
+const AdminAssignmentsAssignmentIdRoute =
+  AdminAssignmentsAssignmentIdRouteImport.update({
+    id: '/assignments/$assignmentId',
+    path: '/assignments/$assignmentId',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminPersonenIdRoute = AdminPersonenIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdminPersonenRoute,
+} as any)
+const AdminTasksIndexRoute = AdminTasksIndexRouteImport.update({
+  id: '/tasks/',
+  path: '/tasks/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const ApiPublicAiChatRoute = ApiPublicAiChatRouteImport.update({
+  id: '/api/public/ai-chat',
+  path: '/api/public/ai-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicApplicationByTokenRoute =
+  ApiPublicApplicationByTokenRouteImport.update({
+    id: '/api/public/application-by-token',
+    path: '/api/public/application-by-token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicApplicationLookupRoute =
+  ApiPublicApplicationLookupRouteImport.update({
+    id: '/api/public/application-lookup',
+    path: '/api/public/application-lookup',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicApplicationsRoute = ApiPublicApplicationsRouteImport.update({
+  id: '/api/public/applications',
+  path: '/api/public/applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAutoAssignCronRoute = ApiPublicAutoAssignCronRouteImport.update({
+  id: '/api/public/auto-assign-cron',
+  path: '/api/public/auto-assign-cron',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAutoRemindersCronRoute =
+  ApiPublicAutoRemindersCronRouteImport.update({
+    id: '/api/public/auto-reminders-cron',
+    path: '/api/public/auto-reminders-cron',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicBookingRoute = ApiPublicBookingRouteImport.update({
+  id: '/api/public/booking',
+  path: '/api/public/booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBotRecorderScriptRoute =
+  ApiPublicBotRecorderScriptRouteImport.update({
+    id: '/api/public/bot-recorder-script',
+    path: '/api/public/bot-recorder-script',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicBotRecordingsRoute = ApiPublicBotRecordingsRouteImport.update({
+  id: '/api/public/bot-recordings',
+  path: '/api/public/bot-recordings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicContactRoute = ApiPublicContactRouteImport.update({
+  id: '/api/public/contact',
+  path: '/api/public/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDomainHealthCronRoute =
+  ApiPublicDomainHealthCronRouteImport.update({
+    id: '/api/public/domain-health-cron',
+    path: '/api/public/domain-health-cron',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicInterviewChatRoute = ApiPublicInterviewChatRouteImport.update({
+  id: '/api/public/interview-chat',
+  path: '/api/public/interview-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicInterviewVoiceRoute = ApiPublicInterviewVoiceRouteImport.update({
+  id: '/api/public/interview-voice',
+  path: '/api/public/interview-voice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicInvitePrefillRoute = ApiPublicInvitePrefillRouteImport.update({
+  id: '/api/public/invite-prefill',
+  path: '/api/public/invite-prefill',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLandingServerBootstrapRoute =
+  ApiPublicLandingServerBootstrapRouteImport.update({
+    id: '/api/public/landing-server-bootstrap',
+    path: '/api/public/landing-server-bootstrap',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicLandingServerHeartbeatRoute =
+  ApiPublicLandingServerHeartbeatRouteImport.update({
+    id: '/api/public/landing-server-heartbeat',
+    path: '/api/public/landing-server-heartbeat',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicLeadMailingCronRoute =
+  ApiPublicLeadMailingCronRouteImport.update({
+    id: '/api/public/lead-mailing-cron',
+    path: '/api/public/lead-mailing-cron',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicPortalRemindersCronRoute =
+  ApiPublicPortalRemindersCronRouteImport.update({
+    id: '/api/public/portal-reminders-cron',
+    path: '/api/public/portal-reminders-cron',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicResendWebhookRoute = ApiPublicResendWebhookRouteImport.update({
+  id: '/api/public/resend-webhook',
+  path: '/api/public/resend-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSmsPollCronRoute = ApiPublicSmsPollCronRouteImport.update({
+  id: '/api/public/sms-poll-cron',
+  path: '/api/public/sms-poll-cron',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTtsTestRoute = ApiPublicTtsTestRouteImport.update({
+  id: '/api/public/tts-test',
+  path: '/api/public/tts-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTwilioSmsInboundRoute =
+  ApiPublicTwilioSmsInboundRouteImport.update({
+    id: '/api/public/twilio-sms-inbound',
+    path: '/api/public/twilio-sms-inbound',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const InterviewVoiceAppIdRoute = InterviewVoiceAppIdRouteImport.update({
+  id: '/interview/voice/$appId',
+  path: '/interview/voice/$appId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TerminBuchenTokenRoute = TerminBuchenTokenRouteImport.update({
+  id: '/termin/buchen/$token',
+  path: '/termin/buchen/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmployeeTasksAssignmentIdWebidRoute =
+  EmployeeTasksAssignmentIdWebidRouteImport.update({
+    id: '/tasks_/$assignmentId/webid',
+    path: '/tasks/$assignmentId/webid',
+    getParentRoute: () => EmployeeRoute,
+  } as any)
+const AdminTasksBuilderTemplateIdRoute =
+  AdminTasksBuilderTemplateIdRouteImport.update({
+    id: '/tasks/builder/$templateId',
+    path: '/tasks/builder/$templateId',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const ApiPublicLandingServerFilesSplatRoute =
+  ApiPublicLandingServerFilesSplatRouteImport.update({
+    id: '/api/public/landing-server-files/$',
+    path: '/api/public/landing-server-files/$',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/bewerbungen': typeof BewerbungenRoute
+  '/datenschutz': typeof DatenschutzRoute
+  '/design-vorschau': typeof DesignVorschauRoute
+  '/impressum': typeof ImpressumRoute
+  '/interview-test': typeof InterviewTestRoute
+  '/login': typeof LoginRoute
+  '/portal-designs': typeof PortalDesignsRoute
+  '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/tts-test': typeof TtsTestRoute
+  '/unsubscribe': typeof UnsubscribeRoute
+  '/appointments': typeof EmployeeAppointmentsRoute
+  '/chat': typeof EmployeeChatRoute
+  '/complete-profile': typeof EmployeeCompleteProfileRoute
+  '/contract': typeof EmployeeContractRoute
+  '/dashboard': typeof EmployeeDashboardRoute
+  '/documents': typeof EmployeeDocumentsRoute
+  '/earnings': typeof EmployeeEarningsRoute
+  '/faq': typeof EmployeeFaqRoute
+  '/notifications': typeof EmployeeNotificationsRoute
+  '/onboarding': typeof EmployeeOnboardingRoute
+  '/personal-data': typeof EmployeePersonalDataRoute
+  '/settings': typeof EmployeeSettingsRoute
+  '/sms': typeof EmployeeSmsRoute
+  '/tasks': typeof EmployeeTasksRouteWithChildren
+  '/verification': typeof EmployeeVerificationRoute
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/ai-settings': typeof AdminAiSettingsRoute
+  '/admin/anrufe': typeof AdminAnrufeRoute
+  '/admin/appointments': typeof AdminAppointmentsRoute
+  '/admin/automation': typeof AdminAutomationRoute
+  '/admin/automatische-mails': typeof AdminAutomatischeMailsRoute
+  '/admin/bewerbungen': typeof AdminBewerbungenRoute
+  '/admin/bots': typeof AdminBotsRoute
+  '/admin/calendly': typeof AdminCalendlyRoute
+  '/admin/chat': typeof AdminChatRoute
+  '/admin/chat-faq': typeof AdminChatFaqRoute
+  '/admin/contracts': typeof AdminContractsRoute
+  '/admin/faq': typeof AdminFaqRoute
+  '/admin/fragen-strecke': typeof AdminFragenStreckeRoute
+  '/admin/infrastructure': typeof AdminInfrastructureRoute
+  '/admin/kyc': typeof AdminKycRoute
+  '/admin/landing-generator': typeof AdminLandingGeneratorRoute
+  '/admin/lead-mailing': typeof AdminLeadMailingRoute
+  '/admin/lead-postfach': typeof AdminLeadPostfachRoute
+  '/admin/mitarbeiter': typeof AdminMitarbeiterRoute
+  '/admin/partner-companies': typeof AdminPartnerCompaniesRoute
+  '/admin/personen': typeof AdminPersonenRouteWithChildren
+  '/admin/post': typeof AdminPostRoute
+  '/admin/postfach': typeof AdminPostfachRoute
+  '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/revisions': typeof AdminRevisionsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/sms': typeof AdminSmsRoute
+  '/admin/statistiken': typeof AdminStatistikenRoute
+  '/admin/tenants': typeof AdminTenantsRoute
+  '/admin/todo': typeof AdminTodoRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/uploads': typeof AdminUploadsRoute
+  '/admin/vermittlung': typeof AdminVermittlungRoute
+  '/admin/webid-sim': typeof AdminWebidSimRoute
+  '/admin/whatsapp': typeof AdminWhatsappRoute
+  '/auth/confirmed': typeof AuthConfirmedRoute
+  '/bewerbung/verbinden': typeof BewerbungVerbindenRoute
+  '/fragen/$token': typeof FragenTokenRoute
+  '/interview/$appId': typeof InterviewAppIdRoute
+  '/termin/$token': typeof TerminTokenRoute
+  '/admin/': typeof AdminIndexRoute
+  '/bewerbung/': typeof BewerbungIndexRoute
+  '/tasks/$assignmentId': typeof EmployeeTasksAssignmentIdRoute
+  '/admin/assignments/$assignmentId': typeof AdminAssignmentsAssignmentIdRoute
+  '/admin/personen/$id': typeof AdminPersonenIdRoute
+  '/api/public/ai-chat': typeof ApiPublicAiChatRoute
+  '/api/public/application-by-token': typeof ApiPublicApplicationByTokenRoute
+  '/api/public/application-lookup': typeof ApiPublicApplicationLookupRoute
+  '/api/public/applications': typeof ApiPublicApplicationsRoute
+  '/api/public/auto-assign-cron': typeof ApiPublicAutoAssignCronRoute
+  '/api/public/auto-reminders-cron': typeof ApiPublicAutoRemindersCronRoute
+  '/api/public/booking': typeof ApiPublicBookingRoute
+  '/api/public/bot-recorder-script': typeof ApiPublicBotRecorderScriptRoute
+  '/api/public/bot-recordings': typeof ApiPublicBotRecordingsRoute
+  '/api/public/contact': typeof ApiPublicContactRoute
+  '/api/public/domain-health-cron': typeof ApiPublicDomainHealthCronRoute
+  '/api/public/interview-chat': typeof ApiPublicInterviewChatRoute
+  '/api/public/interview-voice': typeof ApiPublicInterviewVoiceRoute
+  '/api/public/invite-prefill': typeof ApiPublicInvitePrefillRoute
+  '/api/public/landing-server-bootstrap': typeof ApiPublicLandingServerBootstrapRoute
+  '/api/public/landing-server-heartbeat': typeof ApiPublicLandingServerHeartbeatRoute
+  '/api/public/lead-mailing-cron': typeof ApiPublicLeadMailingCronRoute
+  '/api/public/portal-reminders-cron': typeof ApiPublicPortalRemindersCronRoute
+  '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
+  '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
+  '/api/public/tts-test': typeof ApiPublicTtsTestRoute
+  '/api/public/twilio-sms-inbound': typeof ApiPublicTwilioSmsInboundRoute
+  '/interview/voice/$appId': typeof InterviewVoiceAppIdRoute
+  '/termin/buchen/$token': typeof TerminBuchenTokenRoute
+  '/admin/tasks/': typeof AdminTasksIndexRoute
+  '/tasks/$assignmentId/webid': typeof EmployeeTasksAssignmentIdWebidRoute
+  '/admin/tasks/builder/$templateId': typeof AdminTasksBuilderTemplateIdRoute
+  '/api/public/landing-server-files/$': typeof ApiPublicLandingServerFilesSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bewerbungen': typeof BewerbungenRoute
+  '/datenschutz': typeof DatenschutzRoute
+  '/design-vorschau': typeof DesignVorschauRoute
+  '/impressum': typeof ImpressumRoute
+  '/interview-test': typeof InterviewTestRoute
+  '/login': typeof LoginRoute
+  '/portal-designs': typeof PortalDesignsRoute
+  '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/tts-test': typeof TtsTestRoute
+  '/unsubscribe': typeof UnsubscribeRoute
+  '/appointments': typeof EmployeeAppointmentsRoute
+  '/chat': typeof EmployeeChatRoute
+  '/complete-profile': typeof EmployeeCompleteProfileRoute
+  '/contract': typeof EmployeeContractRoute
+  '/dashboard': typeof EmployeeDashboardRoute
+  '/documents': typeof EmployeeDocumentsRoute
+  '/earnings': typeof EmployeeEarningsRoute
+  '/faq': typeof EmployeeFaqRoute
+  '/notifications': typeof EmployeeNotificationsRoute
+  '/onboarding': typeof EmployeeOnboardingRoute
+  '/personal-data': typeof EmployeePersonalDataRoute
+  '/settings': typeof EmployeeSettingsRoute
+  '/sms': typeof EmployeeSmsRoute
+  '/tasks': typeof EmployeeTasksRouteWithChildren
+  '/verification': typeof EmployeeVerificationRoute
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/ai-settings': typeof AdminAiSettingsRoute
+  '/admin/anrufe': typeof AdminAnrufeRoute
+  '/admin/appointments': typeof AdminAppointmentsRoute
+  '/admin/automation': typeof AdminAutomationRoute
+  '/admin/automatische-mails': typeof AdminAutomatischeMailsRoute
+  '/admin/bewerbungen': typeof AdminBewerbungenRoute
+  '/admin/bots': typeof AdminBotsRoute
+  '/admin/calendly': typeof AdminCalendlyRoute
+  '/admin/chat': typeof AdminChatRoute
+  '/admin/chat-faq': typeof AdminChatFaqRoute
+  '/admin/contracts': typeof AdminContractsRoute
+  '/admin/faq': typeof AdminFaqRoute
+  '/admin/fragen-strecke': typeof AdminFragenStreckeRoute
+  '/admin/infrastructure': typeof AdminInfrastructureRoute
+  '/admin/kyc': typeof AdminKycRoute
+  '/admin/landing-generator': typeof AdminLandingGeneratorRoute
+  '/admin/lead-mailing': typeof AdminLeadMailingRoute
+  '/admin/lead-postfach': typeof AdminLeadPostfachRoute
+  '/admin/mitarbeiter': typeof AdminMitarbeiterRoute
+  '/admin/partner-companies': typeof AdminPartnerCompaniesRoute
+  '/admin/personen': typeof AdminPersonenRouteWithChildren
+  '/admin/post': typeof AdminPostRoute
+  '/admin/postfach': typeof AdminPostfachRoute
+  '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/revisions': typeof AdminRevisionsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/sms': typeof AdminSmsRoute
+  '/admin/statistiken': typeof AdminStatistikenRoute
+  '/admin/tenants': typeof AdminTenantsRoute
+  '/admin/todo': typeof AdminTodoRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/uploads': typeof AdminUploadsRoute
+  '/admin/vermittlung': typeof AdminVermittlungRoute
+  '/admin/webid-sim': typeof AdminWebidSimRoute
+  '/admin/whatsapp': typeof AdminWhatsappRoute
+  '/auth/confirmed': typeof AuthConfirmedRoute
+  '/bewerbung/verbinden': typeof BewerbungVerbindenRoute
+  '/fragen/$token': typeof FragenTokenRoute
+  '/interview/$appId': typeof InterviewAppIdRoute
+  '/termin/$token': typeof TerminTokenRoute
+  '/admin': typeof AdminIndexRoute
+  '/bewerbung': typeof BewerbungIndexRoute
+  '/tasks/$assignmentId': typeof EmployeeTasksAssignmentIdRoute
+  '/admin/assignments/$assignmentId': typeof AdminAssignmentsAssignmentIdRoute
+  '/admin/personen/$id': typeof AdminPersonenIdRoute
+  '/api/public/ai-chat': typeof ApiPublicAiChatRoute
+  '/api/public/application-by-token': typeof ApiPublicApplicationByTokenRoute
+  '/api/public/application-lookup': typeof ApiPublicApplicationLookupRoute
+  '/api/public/applications': typeof ApiPublicApplicationsRoute
+  '/api/public/auto-assign-cron': typeof ApiPublicAutoAssignCronRoute
+  '/api/public/auto-reminders-cron': typeof ApiPublicAutoRemindersCronRoute
+  '/api/public/booking': typeof ApiPublicBookingRoute
+  '/api/public/bot-recorder-script': typeof ApiPublicBotRecorderScriptRoute
+  '/api/public/bot-recordings': typeof ApiPublicBotRecordingsRoute
+  '/api/public/contact': typeof ApiPublicContactRoute
+  '/api/public/domain-health-cron': typeof ApiPublicDomainHealthCronRoute
+  '/api/public/interview-chat': typeof ApiPublicInterviewChatRoute
+  '/api/public/interview-voice': typeof ApiPublicInterviewVoiceRoute
+  '/api/public/invite-prefill': typeof ApiPublicInvitePrefillRoute
+  '/api/public/landing-server-bootstrap': typeof ApiPublicLandingServerBootstrapRoute
+  '/api/public/landing-server-heartbeat': typeof ApiPublicLandingServerHeartbeatRoute
+  '/api/public/lead-mailing-cron': typeof ApiPublicLeadMailingCronRoute
+  '/api/public/portal-reminders-cron': typeof ApiPublicPortalRemindersCronRoute
+  '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
+  '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
+  '/api/public/tts-test': typeof ApiPublicTtsTestRoute
+  '/api/public/twilio-sms-inbound': typeof ApiPublicTwilioSmsInboundRoute
+  '/interview/voice/$appId': typeof InterviewVoiceAppIdRoute
+  '/termin/buchen/$token': typeof TerminBuchenTokenRoute
+  '/admin/tasks': typeof AdminTasksIndexRoute
+  '/tasks/$assignmentId/webid': typeof EmployeeTasksAssignmentIdWebidRoute
+  '/admin/tasks/builder/$templateId': typeof AdminTasksBuilderTemplateIdRoute
+  '/api/public/landing-server-files/$': typeof ApiPublicLandingServerFilesSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_employee': typeof EmployeeRouteWithChildren
+  '/admin': typeof AdminRouteWithChildren
+  '/bewerbungen': typeof BewerbungenRoute
+  '/datenschutz': typeof DatenschutzRoute
+  '/design-vorschau': typeof DesignVorschauRoute
+  '/impressum': typeof ImpressumRoute
+  '/interview-test': typeof InterviewTestRoute
+  '/login': typeof LoginRoute
+  '/portal-designs': typeof PortalDesignsRoute
+  '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/tts-test': typeof TtsTestRoute
+  '/unsubscribe': typeof UnsubscribeRoute
+  '/_employee/appointments': typeof EmployeeAppointmentsRoute
+  '/_employee/chat': typeof EmployeeChatRoute
+  '/_employee/complete-profile': typeof EmployeeCompleteProfileRoute
+  '/_employee/contract': typeof EmployeeContractRoute
+  '/_employee/dashboard': typeof EmployeeDashboardRoute
+  '/_employee/documents': typeof EmployeeDocumentsRoute
+  '/_employee/earnings': typeof EmployeeEarningsRoute
+  '/_employee/faq': typeof EmployeeFaqRoute
+  '/_employee/notifications': typeof EmployeeNotificationsRoute
+  '/_employee/onboarding': typeof EmployeeOnboardingRoute
+  '/_employee/personal-data': typeof EmployeePersonalDataRoute
+  '/_employee/settings': typeof EmployeeSettingsRoute
+  '/_employee/sms': typeof EmployeeSmsRoute
+  '/_employee/tasks': typeof EmployeeTasksRouteWithChildren
+  '/_employee/verification': typeof EmployeeVerificationRoute
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/ai-settings': typeof AdminAiSettingsRoute
+  '/admin/anrufe': typeof AdminAnrufeRoute
+  '/admin/appointments': typeof AdminAppointmentsRoute
+  '/admin/automation': typeof AdminAutomationRoute
+  '/admin/automatische-mails': typeof AdminAutomatischeMailsRoute
+  '/admin/bewerbungen': typeof AdminBewerbungenRoute
+  '/admin/bots': typeof AdminBotsRoute
+  '/admin/calendly': typeof AdminCalendlyRoute
+  '/admin/chat': typeof AdminChatRoute
+  '/admin/chat-faq': typeof AdminChatFaqRoute
+  '/admin/contracts': typeof AdminContractsRoute
+  '/admin/faq': typeof AdminFaqRoute
+  '/admin/fragen-strecke': typeof AdminFragenStreckeRoute
+  '/admin/infrastructure': typeof AdminInfrastructureRoute
+  '/admin/kyc': typeof AdminKycRoute
+  '/admin/landing-generator': typeof AdminLandingGeneratorRoute
+  '/admin/lead-mailing': typeof AdminLeadMailingRoute
+  '/admin/lead-postfach': typeof AdminLeadPostfachRoute
+  '/admin/mitarbeiter': typeof AdminMitarbeiterRoute
+  '/admin/partner-companies': typeof AdminPartnerCompaniesRoute
+  '/admin/personen': typeof AdminPersonenRouteWithChildren
+  '/admin/post': typeof AdminPostRoute
+  '/admin/postfach': typeof AdminPostfachRoute
+  '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/revisions': typeof AdminRevisionsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/sms': typeof AdminSmsRoute
+  '/admin/statistiken': typeof AdminStatistikenRoute
+  '/admin/tenants': typeof AdminTenantsRoute
+  '/admin/todo': typeof AdminTodoRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/uploads': typeof AdminUploadsRoute
+  '/admin/vermittlung': typeof AdminVermittlungRoute
+  '/admin/webid-sim': typeof AdminWebidSimRoute
+  '/admin/whatsapp': typeof AdminWhatsappRoute
+  '/auth/confirmed': typeof AuthConfirmedRoute
+  '/bewerbung/verbinden': typeof BewerbungVerbindenRoute
+  '/fragen/$token': typeof FragenTokenRoute
+  '/interview/$appId': typeof InterviewAppIdRoute
+  '/termin/$token': typeof TerminTokenRoute
+  '/admin/': typeof AdminIndexRoute
+  '/bewerbung/': typeof BewerbungIndexRoute
+  '/_employee/tasks/$assignmentId': typeof EmployeeTasksAssignmentIdRoute
+  '/admin/assignments/$assignmentId': typeof AdminAssignmentsAssignmentIdRoute
+  '/admin/personen/$id': typeof AdminPersonenIdRoute
+  '/api/public/ai-chat': typeof ApiPublicAiChatRoute
+  '/api/public/application-by-token': typeof ApiPublicApplicationByTokenRoute
+  '/api/public/application-lookup': typeof ApiPublicApplicationLookupRoute
+  '/api/public/applications': typeof ApiPublicApplicationsRoute
+  '/api/public/auto-assign-cron': typeof ApiPublicAutoAssignCronRoute
+  '/api/public/auto-reminders-cron': typeof ApiPublicAutoRemindersCronRoute
+  '/api/public/booking': typeof ApiPublicBookingRoute
+  '/api/public/bot-recorder-script': typeof ApiPublicBotRecorderScriptRoute
+  '/api/public/bot-recordings': typeof ApiPublicBotRecordingsRoute
+  '/api/public/contact': typeof ApiPublicContactRoute
+  '/api/public/domain-health-cron': typeof ApiPublicDomainHealthCronRoute
+  '/api/public/interview-chat': typeof ApiPublicInterviewChatRoute
+  '/api/public/interview-voice': typeof ApiPublicInterviewVoiceRoute
+  '/api/public/invite-prefill': typeof ApiPublicInvitePrefillRoute
+  '/api/public/landing-server-bootstrap': typeof ApiPublicLandingServerBootstrapRoute
+  '/api/public/landing-server-heartbeat': typeof ApiPublicLandingServerHeartbeatRoute
+  '/api/public/lead-mailing-cron': typeof ApiPublicLeadMailingCronRoute
+  '/api/public/portal-reminders-cron': typeof ApiPublicPortalRemindersCronRoute
+  '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
+  '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
+  '/api/public/tts-test': typeof ApiPublicTtsTestRoute
+  '/api/public/twilio-sms-inbound': typeof ApiPublicTwilioSmsInboundRoute
+  '/interview/voice/$appId': typeof InterviewVoiceAppIdRoute
+  '/termin/buchen/$token': typeof TerminBuchenTokenRoute
+  '/admin/tasks/': typeof AdminTasksIndexRoute
+  '/_employee/tasks_/$assignmentId/webid': typeof EmployeeTasksAssignmentIdWebidRoute
+  '/admin/tasks/builder/$templateId': typeof AdminTasksBuilderTemplateIdRoute
+  '/api/public/landing-server-files/$': typeof ApiPublicLandingServerFilesSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/bewerbungen'
+    | '/datenschutz'
+    | '/design-vorschau'
+    | '/impressum'
+    | '/interview-test'
+    | '/login'
+    | '/portal-designs'
+    | '/register'
+    | '/reset-password'
+    | '/tts-test'
+    | '/unsubscribe'
+    | '/appointments'
+    | '/chat'
+    | '/complete-profile'
+    | '/contract'
+    | '/dashboard'
+    | '/documents'
+    | '/earnings'
+    | '/faq'
+    | '/notifications'
+    | '/onboarding'
+    | '/personal-data'
+    | '/settings'
+    | '/sms'
+    | '/tasks'
+    | '/verification'
+    | '/admin/activity'
+    | '/admin/ai-settings'
+    | '/admin/anrufe'
+    | '/admin/appointments'
+    | '/admin/automation'
+    | '/admin/automatische-mails'
+    | '/admin/bewerbungen'
+    | '/admin/bots'
+    | '/admin/calendly'
+    | '/admin/chat'
+    | '/admin/chat-faq'
+    | '/admin/contracts'
+    | '/admin/faq'
+    | '/admin/fragen-strecke'
+    | '/admin/infrastructure'
+    | '/admin/kyc'
+    | '/admin/landing-generator'
+    | '/admin/lead-mailing'
+    | '/admin/lead-postfach'
+    | '/admin/mitarbeiter'
+    | '/admin/partner-companies'
+    | '/admin/personen'
+    | '/admin/post'
+    | '/admin/postfach'
+    | '/admin/reviews'
+    | '/admin/revisions'
+    | '/admin/settings'
+    | '/admin/sms'
+    | '/admin/statistiken'
+    | '/admin/tenants'
+    | '/admin/todo'
+    | '/admin/transactions'
+    | '/admin/uploads'
+    | '/admin/vermittlung'
+    | '/admin/webid-sim'
+    | '/admin/whatsapp'
+    | '/auth/confirmed'
+    | '/bewerbung/verbinden'
+    | '/fragen/$token'
+    | '/interview/$appId'
+    | '/termin/$token'
+    | '/admin/'
+    | '/bewerbung/'
+    | '/tasks/$assignmentId'
+    | '/admin/assignments/$assignmentId'
+    | '/admin/personen/$id'
+    | '/api/public/ai-chat'
+    | '/api/public/application-by-token'
+    | '/api/public/application-lookup'
+    | '/api/public/applications'
+    | '/api/public/auto-assign-cron'
+    | '/api/public/auto-reminders-cron'
+    | '/api/public/booking'
+    | '/api/public/bot-recorder-script'
+    | '/api/public/bot-recordings'
+    | '/api/public/contact'
+    | '/api/public/domain-health-cron'
+    | '/api/public/interview-chat'
+    | '/api/public/interview-voice'
+    | '/api/public/invite-prefill'
+    | '/api/public/landing-server-bootstrap'
+    | '/api/public/landing-server-heartbeat'
+    | '/api/public/lead-mailing-cron'
+    | '/api/public/portal-reminders-cron'
+    | '/api/public/resend-webhook'
+    | '/api/public/sms-poll-cron'
+    | '/api/public/tts-test'
+    | '/api/public/twilio-sms-inbound'
+    | '/interview/voice/$appId'
+    | '/termin/buchen/$token'
+    | '/admin/tasks/'
+    | '/tasks/$assignmentId/webid'
+    | '/admin/tasks/builder/$templateId'
+    | '/api/public/landing-server-files/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/bewerbungen'
+    | '/datenschutz'
+    | '/design-vorschau'
+    | '/impressum'
+    | '/interview-test'
+    | '/login'
+    | '/portal-designs'
+    | '/register'
+    | '/reset-password'
+    | '/tts-test'
+    | '/unsubscribe'
+    | '/appointments'
+    | '/chat'
+    | '/complete-profile'
+    | '/contract'
+    | '/dashboard'
+    | '/documents'
+    | '/earnings'
+    | '/faq'
+    | '/notifications'
+    | '/onboarding'
+    | '/personal-data'
+    | '/settings'
+    | '/sms'
+    | '/tasks'
+    | '/verification'
+    | '/admin/activity'
+    | '/admin/ai-settings'
+    | '/admin/anrufe'
+    | '/admin/appointments'
+    | '/admin/automation'
+    | '/admin/automatische-mails'
+    | '/admin/bewerbungen'
+    | '/admin/bots'
+    | '/admin/calendly'
+    | '/admin/chat'
+    | '/admin/chat-faq'
+    | '/admin/contracts'
+    | '/admin/faq'
+    | '/admin/fragen-strecke'
+    | '/admin/infrastructure'
+    | '/admin/kyc'
+    | '/admin/landing-generator'
+    | '/admin/lead-mailing'
+    | '/admin/lead-postfach'
+    | '/admin/mitarbeiter'
+    | '/admin/partner-companies'
+    | '/admin/personen'
+    | '/admin/post'
+    | '/admin/postfach'
+    | '/admin/reviews'
+    | '/admin/revisions'
+    | '/admin/settings'
+    | '/admin/sms'
+    | '/admin/statistiken'
+    | '/admin/tenants'
+    | '/admin/todo'
+    | '/admin/transactions'
+    | '/admin/uploads'
+    | '/admin/vermittlung'
+    | '/admin/webid-sim'
+    | '/admin/whatsapp'
+    | '/auth/confirmed'
+    | '/bewerbung/verbinden'
+    | '/fragen/$token'
+    | '/interview/$appId'
+    | '/termin/$token'
+    | '/admin'
+    | '/bewerbung'
+    | '/tasks/$assignmentId'
+    | '/admin/assignments/$assignmentId'
+    | '/admin/personen/$id'
+    | '/api/public/ai-chat'
+    | '/api/public/application-by-token'
+    | '/api/public/application-lookup'
+    | '/api/public/applications'
+    | '/api/public/auto-assign-cron'
+    | '/api/public/auto-reminders-cron'
+    | '/api/public/booking'
+    | '/api/public/bot-recorder-script'
+    | '/api/public/bot-recordings'
+    | '/api/public/contact'
+    | '/api/public/domain-health-cron'
+    | '/api/public/interview-chat'
+    | '/api/public/interview-voice'
+    | '/api/public/invite-prefill'
+    | '/api/public/landing-server-bootstrap'
+    | '/api/public/landing-server-heartbeat'
+    | '/api/public/lead-mailing-cron'
+    | '/api/public/portal-reminders-cron'
+    | '/api/public/resend-webhook'
+    | '/api/public/sms-poll-cron'
+    | '/api/public/tts-test'
+    | '/api/public/twilio-sms-inbound'
+    | '/interview/voice/$appId'
+    | '/termin/buchen/$token'
+    | '/admin/tasks'
+    | '/tasks/$assignmentId/webid'
+    | '/admin/tasks/builder/$templateId'
+    | '/api/public/landing-server-files/$'
+  id:
+    | '__root__'
+    | '/'
+    | '/_employee'
+    | '/admin'
+    | '/bewerbungen'
+    | '/datenschutz'
+    | '/design-vorschau'
+    | '/impressum'
+    | '/interview-test'
+    | '/login'
+    | '/portal-designs'
+    | '/register'
+    | '/reset-password'
+    | '/tts-test'
+    | '/unsubscribe'
+    | '/_employee/appointments'
+    | '/_employee/chat'
+    | '/_employee/complete-profile'
+    | '/_employee/contract'
+    | '/_employee/dashboard'
+    | '/_employee/documents'
+    | '/_employee/earnings'
+    | '/_employee/faq'
+    | '/_employee/notifications'
+    | '/_employee/onboarding'
+    | '/_employee/personal-data'
+    | '/_employee/settings'
+    | '/_employee/sms'
+    | '/_employee/tasks'
+    | '/_employee/verification'
+    | '/admin/activity'
+    | '/admin/ai-settings'
+    | '/admin/anrufe'
+    | '/admin/appointments'
+    | '/admin/automation'
+    | '/admin/automatische-mails'
+    | '/admin/bewerbungen'
+    | '/admin/bots'
+    | '/admin/calendly'
+    | '/admin/chat'
+    | '/admin/chat-faq'
+    | '/admin/contracts'
+    | '/admin/faq'
+    | '/admin/fragen-strecke'
+    | '/admin/infrastructure'
+    | '/admin/kyc'
+    | '/admin/landing-generator'
+    | '/admin/lead-mailing'
+    | '/admin/lead-postfach'
+    | '/admin/mitarbeiter'
+    | '/admin/partner-companies'
+    | '/admin/personen'
+    | '/admin/post'
+    | '/admin/postfach'
+    | '/admin/reviews'
+    | '/admin/revisions'
+    | '/admin/settings'
+    | '/admin/sms'
+    | '/admin/statistiken'
+    | '/admin/tenants'
+    | '/admin/todo'
+    | '/admin/transactions'
+    | '/admin/uploads'
+    | '/admin/vermittlung'
+    | '/admin/webid-sim'
+    | '/admin/whatsapp'
+    | '/auth/confirmed'
+    | '/bewerbung/verbinden'
+    | '/fragen/$token'
+    | '/interview/$appId'
+    | '/termin/$token'
+    | '/admin/'
+    | '/bewerbung/'
+    | '/_employee/tasks/$assignmentId'
+    | '/admin/assignments/$assignmentId'
+    | '/admin/personen/$id'
+    | '/api/public/ai-chat'
+    | '/api/public/application-by-token'
+    | '/api/public/application-lookup'
+    | '/api/public/applications'
+    | '/api/public/auto-assign-cron'
+    | '/api/public/auto-reminders-cron'
+    | '/api/public/booking'
+    | '/api/public/bot-recorder-script'
+    | '/api/public/bot-recordings'
+    | '/api/public/contact'
+    | '/api/public/domain-health-cron'
+    | '/api/public/interview-chat'
+    | '/api/public/interview-voice'
+    | '/api/public/invite-prefill'
+    | '/api/public/landing-server-bootstrap'
+    | '/api/public/landing-server-heartbeat'
+    | '/api/public/lead-mailing-cron'
+    | '/api/public/portal-reminders-cron'
+    | '/api/public/resend-webhook'
+    | '/api/public/sms-poll-cron'
+    | '/api/public/tts-test'
+    | '/api/public/twilio-sms-inbound'
+    | '/interview/voice/$appId'
+    | '/termin/buchen/$token'
+    | '/admin/tasks/'
+    | '/_employee/tasks_/$assignmentId/webid'
+    | '/admin/tasks/builder/$templateId'
+    | '/api/public/landing-server-files/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EmployeeRoute: typeof EmployeeRouteWithChildren
+  AdminRoute: typeof AdminRouteWithChildren
+  BewerbungenRoute: typeof BewerbungenRoute
+  DatenschutzRoute: typeof DatenschutzRoute
+  DesignVorschauRoute: typeof DesignVorschauRoute
+  ImpressumRoute: typeof ImpressumRoute
+  InterviewTestRoute: typeof InterviewTestRoute
+  LoginRoute: typeof LoginRoute
+  PortalDesignsRoute: typeof PortalDesignsRoute
+  RegisterRoute: typeof RegisterRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  TtsTestRoute: typeof TtsTestRoute
+  UnsubscribeRoute: typeof UnsubscribeRoute
+  AuthConfirmedRoute: typeof AuthConfirmedRoute
+  BewerbungVerbindenRoute: typeof BewerbungVerbindenRoute
+  FragenTokenRoute: typeof FragenTokenRoute
+  InterviewAppIdRoute: typeof InterviewAppIdRoute
+  TerminTokenRoute: typeof TerminTokenRoute
+  BewerbungIndexRoute: typeof BewerbungIndexRoute
+  ApiPublicAiChatRoute: typeof ApiPublicAiChatRoute
+  ApiPublicApplicationByTokenRoute: typeof ApiPublicApplicationByTokenRoute
+  ApiPublicApplicationLookupRoute: typeof ApiPublicApplicationLookupRoute
+  ApiPublicApplicationsRoute: typeof ApiPublicApplicationsRoute
+  ApiPublicAutoAssignCronRoute: typeof ApiPublicAutoAssignCronRoute
+  ApiPublicAutoRemindersCronRoute: typeof ApiPublicAutoRemindersCronRoute
+  ApiPublicBookingRoute: typeof ApiPublicBookingRoute
+  ApiPublicBotRecorderScriptRoute: typeof ApiPublicBotRecorderScriptRoute
+  ApiPublicBotRecordingsRoute: typeof ApiPublicBotRecordingsRoute
+  ApiPublicContactRoute: typeof ApiPublicContactRoute
+  ApiPublicDomainHealthCronRoute: typeof ApiPublicDomainHealthCronRoute
+  ApiPublicInterviewChatRoute: typeof ApiPublicInterviewChatRoute
+  ApiPublicInterviewVoiceRoute: typeof ApiPublicInterviewVoiceRoute
+  ApiPublicInvitePrefillRoute: typeof ApiPublicInvitePrefillRoute
+  ApiPublicLandingServerBootstrapRoute: typeof ApiPublicLandingServerBootstrapRoute
+  ApiPublicLandingServerHeartbeatRoute: typeof ApiPublicLandingServerHeartbeatRoute
+  ApiPublicLeadMailingCronRoute: typeof ApiPublicLeadMailingCronRoute
+  ApiPublicPortalRemindersCronRoute: typeof ApiPublicPortalRemindersCronRoute
+  ApiPublicResendWebhookRoute: typeof ApiPublicResendWebhookRoute
+  ApiPublicSmsPollCronRoute: typeof ApiPublicSmsPollCronRoute
+  ApiPublicTtsTestRoute: typeof ApiPublicTtsTestRoute
+  ApiPublicTwilioSmsInboundRoute: typeof ApiPublicTwilioSmsInboundRoute
+  InterviewVoiceAppIdRoute: typeof InterviewVoiceAppIdRoute
+  TerminBuchenTokenRoute: typeof TerminBuchenTokenRoute
+  ApiPublicLandingServerFilesSplatRoute: typeof ApiPublicLandingServerFilesSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +1328,923 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_employee': {
+      id: '/_employee'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof EmployeeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bewerbungen': {
+      id: '/bewerbungen'
+      path: '/bewerbungen'
+      fullPath: '/bewerbungen'
+      preLoaderRoute: typeof BewerbungenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/datenschutz': {
+      id: '/datenschutz'
+      path: '/datenschutz'
+      fullPath: '/datenschutz'
+      preLoaderRoute: typeof DatenschutzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design-vorschau': {
+      id: '/design-vorschau'
+      path: '/design-vorschau'
+      fullPath: '/design-vorschau'
+      preLoaderRoute: typeof DesignVorschauRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impressum': {
+      id: '/impressum'
+      path: '/impressum'
+      fullPath: '/impressum'
+      preLoaderRoute: typeof ImpressumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/interview-test': {
+      id: '/interview-test'
+      path: '/interview-test'
+      fullPath: '/interview-test'
+      preLoaderRoute: typeof InterviewTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal-designs': {
+      id: '/portal-designs'
+      path: '/portal-designs'
+      fullPath: '/portal-designs'
+      preLoaderRoute: typeof PortalDesignsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tts-test': {
+      id: '/tts-test'
+      path: '/tts-test'
+      fullPath: '/tts-test'
+      preLoaderRoute: typeof TtsTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_employee/appointments': {
+      id: '/_employee/appointments'
+      path: '/appointments'
+      fullPath: '/appointments'
+      preLoaderRoute: typeof EmployeeAppointmentsRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/chat': {
+      id: '/_employee/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof EmployeeChatRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/complete-profile': {
+      id: '/_employee/complete-profile'
+      path: '/complete-profile'
+      fullPath: '/complete-profile'
+      preLoaderRoute: typeof EmployeeCompleteProfileRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/contract': {
+      id: '/_employee/contract'
+      path: '/contract'
+      fullPath: '/contract'
+      preLoaderRoute: typeof EmployeeContractRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/dashboard': {
+      id: '/_employee/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof EmployeeDashboardRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/documents': {
+      id: '/_employee/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof EmployeeDocumentsRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/earnings': {
+      id: '/_employee/earnings'
+      path: '/earnings'
+      fullPath: '/earnings'
+      preLoaderRoute: typeof EmployeeEarningsRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/faq': {
+      id: '/_employee/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof EmployeeFaqRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/notifications': {
+      id: '/_employee/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof EmployeeNotificationsRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/onboarding': {
+      id: '/_employee/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof EmployeeOnboardingRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/personal-data': {
+      id: '/_employee/personal-data'
+      path: '/personal-data'
+      fullPath: '/personal-data'
+      preLoaderRoute: typeof EmployeePersonalDataRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/settings': {
+      id: '/_employee/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof EmployeeSettingsRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/sms': {
+      id: '/_employee/sms'
+      path: '/sms'
+      fullPath: '/sms'
+      preLoaderRoute: typeof EmployeeSmsRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/tasks': {
+      id: '/_employee/tasks'
+      path: '/tasks'
+      fullPath: '/tasks'
+      preLoaderRoute: typeof EmployeeTasksRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/verification': {
+      id: '/_employee/verification'
+      path: '/verification'
+      fullPath: '/verification'
+      preLoaderRoute: typeof EmployeeVerificationRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/activity': {
+      id: '/admin/activity'
+      path: '/activity'
+      fullPath: '/admin/activity'
+      preLoaderRoute: typeof AdminActivityRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/ai-settings': {
+      id: '/admin/ai-settings'
+      path: '/ai-settings'
+      fullPath: '/admin/ai-settings'
+      preLoaderRoute: typeof AdminAiSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/anrufe': {
+      id: '/admin/anrufe'
+      path: '/anrufe'
+      fullPath: '/admin/anrufe'
+      preLoaderRoute: typeof AdminAnrufeRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/appointments': {
+      id: '/admin/appointments'
+      path: '/appointments'
+      fullPath: '/admin/appointments'
+      preLoaderRoute: typeof AdminAppointmentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/automation': {
+      id: '/admin/automation'
+      path: '/automation'
+      fullPath: '/admin/automation'
+      preLoaderRoute: typeof AdminAutomationRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/automatische-mails': {
+      id: '/admin/automatische-mails'
+      path: '/automatische-mails'
+      fullPath: '/admin/automatische-mails'
+      preLoaderRoute: typeof AdminAutomatischeMailsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/bewerbungen': {
+      id: '/admin/bewerbungen'
+      path: '/bewerbungen'
+      fullPath: '/admin/bewerbungen'
+      preLoaderRoute: typeof AdminBewerbungenRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/bots': {
+      id: '/admin/bots'
+      path: '/bots'
+      fullPath: '/admin/bots'
+      preLoaderRoute: typeof AdminBotsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/calendly': {
+      id: '/admin/calendly'
+      path: '/calendly'
+      fullPath: '/admin/calendly'
+      preLoaderRoute: typeof AdminCalendlyRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/chat': {
+      id: '/admin/chat'
+      path: '/chat'
+      fullPath: '/admin/chat'
+      preLoaderRoute: typeof AdminChatRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/chat-faq': {
+      id: '/admin/chat-faq'
+      path: '/chat-faq'
+      fullPath: '/admin/chat-faq'
+      preLoaderRoute: typeof AdminChatFaqRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/contracts': {
+      id: '/admin/contracts'
+      path: '/contracts'
+      fullPath: '/admin/contracts'
+      preLoaderRoute: typeof AdminContractsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/faq': {
+      id: '/admin/faq'
+      path: '/faq'
+      fullPath: '/admin/faq'
+      preLoaderRoute: typeof AdminFaqRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/fragen-strecke': {
+      id: '/admin/fragen-strecke'
+      path: '/fragen-strecke'
+      fullPath: '/admin/fragen-strecke'
+      preLoaderRoute: typeof AdminFragenStreckeRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/infrastructure': {
+      id: '/admin/infrastructure'
+      path: '/infrastructure'
+      fullPath: '/admin/infrastructure'
+      preLoaderRoute: typeof AdminInfrastructureRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/kyc': {
+      id: '/admin/kyc'
+      path: '/kyc'
+      fullPath: '/admin/kyc'
+      preLoaderRoute: typeof AdminKycRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/landing-generator': {
+      id: '/admin/landing-generator'
+      path: '/landing-generator'
+      fullPath: '/admin/landing-generator'
+      preLoaderRoute: typeof AdminLandingGeneratorRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/lead-mailing': {
+      id: '/admin/lead-mailing'
+      path: '/lead-mailing'
+      fullPath: '/admin/lead-mailing'
+      preLoaderRoute: typeof AdminLeadMailingRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/lead-postfach': {
+      id: '/admin/lead-postfach'
+      path: '/lead-postfach'
+      fullPath: '/admin/lead-postfach'
+      preLoaderRoute: typeof AdminLeadPostfachRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/mitarbeiter': {
+      id: '/admin/mitarbeiter'
+      path: '/mitarbeiter'
+      fullPath: '/admin/mitarbeiter'
+      preLoaderRoute: typeof AdminMitarbeiterRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/partner-companies': {
+      id: '/admin/partner-companies'
+      path: '/partner-companies'
+      fullPath: '/admin/partner-companies'
+      preLoaderRoute: typeof AdminPartnerCompaniesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/personen': {
+      id: '/admin/personen'
+      path: '/personen'
+      fullPath: '/admin/personen'
+      preLoaderRoute: typeof AdminPersonenRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/post': {
+      id: '/admin/post'
+      path: '/post'
+      fullPath: '/admin/post'
+      preLoaderRoute: typeof AdminPostRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/postfach': {
+      id: '/admin/postfach'
+      path: '/postfach'
+      fullPath: '/admin/postfach'
+      preLoaderRoute: typeof AdminPostfachRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/reviews': {
+      id: '/admin/reviews'
+      path: '/reviews'
+      fullPath: '/admin/reviews'
+      preLoaderRoute: typeof AdminReviewsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/revisions': {
+      id: '/admin/revisions'
+      path: '/revisions'
+      fullPath: '/admin/revisions'
+      preLoaderRoute: typeof AdminRevisionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/sms': {
+      id: '/admin/sms'
+      path: '/sms'
+      fullPath: '/admin/sms'
+      preLoaderRoute: typeof AdminSmsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/statistiken': {
+      id: '/admin/statistiken'
+      path: '/statistiken'
+      fullPath: '/admin/statistiken'
+      preLoaderRoute: typeof AdminStatistikenRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/tenants': {
+      id: '/admin/tenants'
+      path: '/tenants'
+      fullPath: '/admin/tenants'
+      preLoaderRoute: typeof AdminTenantsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/todo': {
+      id: '/admin/todo'
+      path: '/todo'
+      fullPath: '/admin/todo'
+      preLoaderRoute: typeof AdminTodoRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/transactions': {
+      id: '/admin/transactions'
+      path: '/transactions'
+      fullPath: '/admin/transactions'
+      preLoaderRoute: typeof AdminTransactionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/uploads': {
+      id: '/admin/uploads'
+      path: '/uploads'
+      fullPath: '/admin/uploads'
+      preLoaderRoute: typeof AdminUploadsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/vermittlung': {
+      id: '/admin/vermittlung'
+      path: '/vermittlung'
+      fullPath: '/admin/vermittlung'
+      preLoaderRoute: typeof AdminVermittlungRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/webid-sim': {
+      id: '/admin/webid-sim'
+      path: '/webid-sim'
+      fullPath: '/admin/webid-sim'
+      preLoaderRoute: typeof AdminWebidSimRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/whatsapp': {
+      id: '/admin/whatsapp'
+      path: '/whatsapp'
+      fullPath: '/admin/whatsapp'
+      preLoaderRoute: typeof AdminWhatsappRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/auth/confirmed': {
+      id: '/auth/confirmed'
+      path: '/auth/confirmed'
+      fullPath: '/auth/confirmed'
+      preLoaderRoute: typeof AuthConfirmedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bewerbung/': {
+      id: '/bewerbung/'
+      path: '/bewerbung'
+      fullPath: '/bewerbung/'
+      preLoaderRoute: typeof BewerbungIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bewerbung/verbinden': {
+      id: '/bewerbung/verbinden'
+      path: '/bewerbung/verbinden'
+      fullPath: '/bewerbung/verbinden'
+      preLoaderRoute: typeof BewerbungVerbindenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fragen/$token': {
+      id: '/fragen/$token'
+      path: '/fragen/$token'
+      fullPath: '/fragen/$token'
+      preLoaderRoute: typeof FragenTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/interview/$appId': {
+      id: '/interview/$appId'
+      path: '/interview/$appId'
+      fullPath: '/interview/$appId'
+      preLoaderRoute: typeof InterviewAppIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termin/$token': {
+      id: '/termin/$token'
+      path: '/termin/$token'
+      fullPath: '/termin/$token'
+      preLoaderRoute: typeof TerminTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_employee/tasks/$assignmentId': {
+      id: '/_employee/tasks/$assignmentId'
+      path: '/$assignmentId'
+      fullPath: '/tasks/$assignmentId'
+      preLoaderRoute: typeof EmployeeTasksAssignmentIdRouteImport
+      parentRoute: typeof EmployeeTasksRoute
+    }
+    '/admin/assignments/$assignmentId': {
+      id: '/admin/assignments/$assignmentId'
+      path: '/assignments/$assignmentId'
+      fullPath: '/admin/assignments/$assignmentId'
+      preLoaderRoute: typeof AdminAssignmentsAssignmentIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/personen/$id': {
+      id: '/admin/personen/$id'
+      path: '/$id'
+      fullPath: '/admin/personen/$id'
+      preLoaderRoute: typeof AdminPersonenIdRouteImport
+      parentRoute: typeof AdminPersonenRoute
+    }
+    '/admin/tasks/': {
+      id: '/admin/tasks/'
+      path: '/tasks'
+      fullPath: '/admin/tasks/'
+      preLoaderRoute: typeof AdminTasksIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/api/public/ai-chat': {
+      id: '/api/public/ai-chat'
+      path: '/api/public/ai-chat'
+      fullPath: '/api/public/ai-chat'
+      preLoaderRoute: typeof ApiPublicAiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/application-by-token': {
+      id: '/api/public/application-by-token'
+      path: '/api/public/application-by-token'
+      fullPath: '/api/public/application-by-token'
+      preLoaderRoute: typeof ApiPublicApplicationByTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/application-lookup': {
+      id: '/api/public/application-lookup'
+      path: '/api/public/application-lookup'
+      fullPath: '/api/public/application-lookup'
+      preLoaderRoute: typeof ApiPublicApplicationLookupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/applications': {
+      id: '/api/public/applications'
+      path: '/api/public/applications'
+      fullPath: '/api/public/applications'
+      preLoaderRoute: typeof ApiPublicApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/auto-assign-cron': {
+      id: '/api/public/auto-assign-cron'
+      path: '/api/public/auto-assign-cron'
+      fullPath: '/api/public/auto-assign-cron'
+      preLoaderRoute: typeof ApiPublicAutoAssignCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/auto-reminders-cron': {
+      id: '/api/public/auto-reminders-cron'
+      path: '/api/public/auto-reminders-cron'
+      fullPath: '/api/public/auto-reminders-cron'
+      preLoaderRoute: typeof ApiPublicAutoRemindersCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/booking': {
+      id: '/api/public/booking'
+      path: '/api/public/booking'
+      fullPath: '/api/public/booking'
+      preLoaderRoute: typeof ApiPublicBookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/bot-recorder-script': {
+      id: '/api/public/bot-recorder-script'
+      path: '/api/public/bot-recorder-script'
+      fullPath: '/api/public/bot-recorder-script'
+      preLoaderRoute: typeof ApiPublicBotRecorderScriptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/bot-recordings': {
+      id: '/api/public/bot-recordings'
+      path: '/api/public/bot-recordings'
+      fullPath: '/api/public/bot-recordings'
+      preLoaderRoute: typeof ApiPublicBotRecordingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/contact': {
+      id: '/api/public/contact'
+      path: '/api/public/contact'
+      fullPath: '/api/public/contact'
+      preLoaderRoute: typeof ApiPublicContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/domain-health-cron': {
+      id: '/api/public/domain-health-cron'
+      path: '/api/public/domain-health-cron'
+      fullPath: '/api/public/domain-health-cron'
+      preLoaderRoute: typeof ApiPublicDomainHealthCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/interview-chat': {
+      id: '/api/public/interview-chat'
+      path: '/api/public/interview-chat'
+      fullPath: '/api/public/interview-chat'
+      preLoaderRoute: typeof ApiPublicInterviewChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/interview-voice': {
+      id: '/api/public/interview-voice'
+      path: '/api/public/interview-voice'
+      fullPath: '/api/public/interview-voice'
+      preLoaderRoute: typeof ApiPublicInterviewVoiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/invite-prefill': {
+      id: '/api/public/invite-prefill'
+      path: '/api/public/invite-prefill'
+      fullPath: '/api/public/invite-prefill'
+      preLoaderRoute: typeof ApiPublicInvitePrefillRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/landing-server-bootstrap': {
+      id: '/api/public/landing-server-bootstrap'
+      path: '/api/public/landing-server-bootstrap'
+      fullPath: '/api/public/landing-server-bootstrap'
+      preLoaderRoute: typeof ApiPublicLandingServerBootstrapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/landing-server-heartbeat': {
+      id: '/api/public/landing-server-heartbeat'
+      path: '/api/public/landing-server-heartbeat'
+      fullPath: '/api/public/landing-server-heartbeat'
+      preLoaderRoute: typeof ApiPublicLandingServerHeartbeatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/lead-mailing-cron': {
+      id: '/api/public/lead-mailing-cron'
+      path: '/api/public/lead-mailing-cron'
+      fullPath: '/api/public/lead-mailing-cron'
+      preLoaderRoute: typeof ApiPublicLeadMailingCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/portal-reminders-cron': {
+      id: '/api/public/portal-reminders-cron'
+      path: '/api/public/portal-reminders-cron'
+      fullPath: '/api/public/portal-reminders-cron'
+      preLoaderRoute: typeof ApiPublicPortalRemindersCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resend-webhook': {
+      id: '/api/public/resend-webhook'
+      path: '/api/public/resend-webhook'
+      fullPath: '/api/public/resend-webhook'
+      preLoaderRoute: typeof ApiPublicResendWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/sms-poll-cron': {
+      id: '/api/public/sms-poll-cron'
+      path: '/api/public/sms-poll-cron'
+      fullPath: '/api/public/sms-poll-cron'
+      preLoaderRoute: typeof ApiPublicSmsPollCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tts-test': {
+      id: '/api/public/tts-test'
+      path: '/api/public/tts-test'
+      fullPath: '/api/public/tts-test'
+      preLoaderRoute: typeof ApiPublicTtsTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/twilio-sms-inbound': {
+      id: '/api/public/twilio-sms-inbound'
+      path: '/api/public/twilio-sms-inbound'
+      fullPath: '/api/public/twilio-sms-inbound'
+      preLoaderRoute: typeof ApiPublicTwilioSmsInboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/interview/voice/$appId': {
+      id: '/interview/voice/$appId'
+      path: '/interview/voice/$appId'
+      fullPath: '/interview/voice/$appId'
+      preLoaderRoute: typeof InterviewVoiceAppIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termin/buchen/$token': {
+      id: '/termin/buchen/$token'
+      path: '/termin/buchen/$token'
+      fullPath: '/termin/buchen/$token'
+      preLoaderRoute: typeof TerminBuchenTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_employee/tasks_/$assignmentId/webid': {
+      id: '/_employee/tasks_/$assignmentId/webid'
+      path: '/tasks/$assignmentId/webid'
+      fullPath: '/tasks/$assignmentId/webid'
+      preLoaderRoute: typeof EmployeeTasksAssignmentIdWebidRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/admin/tasks/builder/$templateId': {
+      id: '/admin/tasks/builder/$templateId'
+      path: '/tasks/builder/$templateId'
+      fullPath: '/admin/tasks/builder/$templateId'
+      preLoaderRoute: typeof AdminTasksBuilderTemplateIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/api/public/landing-server-files/$': {
+      id: '/api/public/landing-server-files/$'
+      path: '/api/public/landing-server-files/$'
+      fullPath: '/api/public/landing-server-files/$'
+      preLoaderRoute: typeof ApiPublicLandingServerFilesSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface EmployeeTasksRouteChildren {
+  EmployeeTasksAssignmentIdRoute: typeof EmployeeTasksAssignmentIdRoute
+}
+
+const EmployeeTasksRouteChildren: EmployeeTasksRouteChildren = {
+  EmployeeTasksAssignmentIdRoute: EmployeeTasksAssignmentIdRoute,
+}
+
+const EmployeeTasksRouteWithChildren = EmployeeTasksRoute._addFileChildren(
+  EmployeeTasksRouteChildren,
+)
+
+interface EmployeeRouteChildren {
+  EmployeeAppointmentsRoute: typeof EmployeeAppointmentsRoute
+  EmployeeChatRoute: typeof EmployeeChatRoute
+  EmployeeCompleteProfileRoute: typeof EmployeeCompleteProfileRoute
+  EmployeeContractRoute: typeof EmployeeContractRoute
+  EmployeeDashboardRoute: typeof EmployeeDashboardRoute
+  EmployeeDocumentsRoute: typeof EmployeeDocumentsRoute
+  EmployeeEarningsRoute: typeof EmployeeEarningsRoute
+  EmployeeFaqRoute: typeof EmployeeFaqRoute
+  EmployeeNotificationsRoute: typeof EmployeeNotificationsRoute
+  EmployeeOnboardingRoute: typeof EmployeeOnboardingRoute
+  EmployeePersonalDataRoute: typeof EmployeePersonalDataRoute
+  EmployeeSettingsRoute: typeof EmployeeSettingsRoute
+  EmployeeSmsRoute: typeof EmployeeSmsRoute
+  EmployeeTasksRoute: typeof EmployeeTasksRouteWithChildren
+  EmployeeVerificationRoute: typeof EmployeeVerificationRoute
+  EmployeeTasksAssignmentIdWebidRoute: typeof EmployeeTasksAssignmentIdWebidRoute
+}
+
+const EmployeeRouteChildren: EmployeeRouteChildren = {
+  EmployeeAppointmentsRoute: EmployeeAppointmentsRoute,
+  EmployeeChatRoute: EmployeeChatRoute,
+  EmployeeCompleteProfileRoute: EmployeeCompleteProfileRoute,
+  EmployeeContractRoute: EmployeeContractRoute,
+  EmployeeDashboardRoute: EmployeeDashboardRoute,
+  EmployeeDocumentsRoute: EmployeeDocumentsRoute,
+  EmployeeEarningsRoute: EmployeeEarningsRoute,
+  EmployeeFaqRoute: EmployeeFaqRoute,
+  EmployeeNotificationsRoute: EmployeeNotificationsRoute,
+  EmployeeOnboardingRoute: EmployeeOnboardingRoute,
+  EmployeePersonalDataRoute: EmployeePersonalDataRoute,
+  EmployeeSettingsRoute: EmployeeSettingsRoute,
+  EmployeeSmsRoute: EmployeeSmsRoute,
+  EmployeeTasksRoute: EmployeeTasksRouteWithChildren,
+  EmployeeVerificationRoute: EmployeeVerificationRoute,
+  EmployeeTasksAssignmentIdWebidRoute: EmployeeTasksAssignmentIdWebidRoute,
+}
+
+const EmployeeRouteWithChildren = EmployeeRoute._addFileChildren(
+  EmployeeRouteChildren,
+)
+
+interface AdminPersonenRouteChildren {
+  AdminPersonenIdRoute: typeof AdminPersonenIdRoute
+}
+
+const AdminPersonenRouteChildren: AdminPersonenRouteChildren = {
+  AdminPersonenIdRoute: AdminPersonenIdRoute,
+}
+
+const AdminPersonenRouteWithChildren = AdminPersonenRoute._addFileChildren(
+  AdminPersonenRouteChildren,
+)
+
+interface AdminRouteChildren {
+  AdminActivityRoute: typeof AdminActivityRoute
+  AdminAiSettingsRoute: typeof AdminAiSettingsRoute
+  AdminAnrufeRoute: typeof AdminAnrufeRoute
+  AdminAppointmentsRoute: typeof AdminAppointmentsRoute
+  AdminAutomationRoute: typeof AdminAutomationRoute
+  AdminAutomatischeMailsRoute: typeof AdminAutomatischeMailsRoute
+  AdminBewerbungenRoute: typeof AdminBewerbungenRoute
+  AdminBotsRoute: typeof AdminBotsRoute
+  AdminCalendlyRoute: typeof AdminCalendlyRoute
+  AdminChatRoute: typeof AdminChatRoute
+  AdminChatFaqRoute: typeof AdminChatFaqRoute
+  AdminContractsRoute: typeof AdminContractsRoute
+  AdminFaqRoute: typeof AdminFaqRoute
+  AdminFragenStreckeRoute: typeof AdminFragenStreckeRoute
+  AdminInfrastructureRoute: typeof AdminInfrastructureRoute
+  AdminKycRoute: typeof AdminKycRoute
+  AdminLandingGeneratorRoute: typeof AdminLandingGeneratorRoute
+  AdminLeadMailingRoute: typeof AdminLeadMailingRoute
+  AdminLeadPostfachRoute: typeof AdminLeadPostfachRoute
+  AdminMitarbeiterRoute: typeof AdminMitarbeiterRoute
+  AdminPartnerCompaniesRoute: typeof AdminPartnerCompaniesRoute
+  AdminPersonenRoute: typeof AdminPersonenRouteWithChildren
+  AdminPostRoute: typeof AdminPostRoute
+  AdminPostfachRoute: typeof AdminPostfachRoute
+  AdminReviewsRoute: typeof AdminReviewsRoute
+  AdminRevisionsRoute: typeof AdminRevisionsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminSmsRoute: typeof AdminSmsRoute
+  AdminStatistikenRoute: typeof AdminStatistikenRoute
+  AdminTenantsRoute: typeof AdminTenantsRoute
+  AdminTodoRoute: typeof AdminTodoRoute
+  AdminTransactionsRoute: typeof AdminTransactionsRoute
+  AdminUploadsRoute: typeof AdminUploadsRoute
+  AdminVermittlungRoute: typeof AdminVermittlungRoute
+  AdminWebidSimRoute: typeof AdminWebidSimRoute
+  AdminWhatsappRoute: typeof AdminWhatsappRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminAssignmentsAssignmentIdRoute: typeof AdminAssignmentsAssignmentIdRoute
+  AdminTasksIndexRoute: typeof AdminTasksIndexRoute
+  AdminTasksBuilderTemplateIdRoute: typeof AdminTasksBuilderTemplateIdRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminActivityRoute: AdminActivityRoute,
+  AdminAiSettingsRoute: AdminAiSettingsRoute,
+  AdminAnrufeRoute: AdminAnrufeRoute,
+  AdminAppointmentsRoute: AdminAppointmentsRoute,
+  AdminAutomationRoute: AdminAutomationRoute,
+  AdminAutomatischeMailsRoute: AdminAutomatischeMailsRoute,
+  AdminBewerbungenRoute: AdminBewerbungenRoute,
+  AdminBotsRoute: AdminBotsRoute,
+  AdminCalendlyRoute: AdminCalendlyRoute,
+  AdminChatRoute: AdminChatRoute,
+  AdminChatFaqRoute: AdminChatFaqRoute,
+  AdminContractsRoute: AdminContractsRoute,
+  AdminFaqRoute: AdminFaqRoute,
+  AdminFragenStreckeRoute: AdminFragenStreckeRoute,
+  AdminInfrastructureRoute: AdminInfrastructureRoute,
+  AdminKycRoute: AdminKycRoute,
+  AdminLandingGeneratorRoute: AdminLandingGeneratorRoute,
+  AdminLeadMailingRoute: AdminLeadMailingRoute,
+  AdminLeadPostfachRoute: AdminLeadPostfachRoute,
+  AdminMitarbeiterRoute: AdminMitarbeiterRoute,
+  AdminPartnerCompaniesRoute: AdminPartnerCompaniesRoute,
+  AdminPersonenRoute: AdminPersonenRouteWithChildren,
+  AdminPostRoute: AdminPostRoute,
+  AdminPostfachRoute: AdminPostfachRoute,
+  AdminReviewsRoute: AdminReviewsRoute,
+  AdminRevisionsRoute: AdminRevisionsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminSmsRoute: AdminSmsRoute,
+  AdminStatistikenRoute: AdminStatistikenRoute,
+  AdminTenantsRoute: AdminTenantsRoute,
+  AdminTodoRoute: AdminTodoRoute,
+  AdminTransactionsRoute: AdminTransactionsRoute,
+  AdminUploadsRoute: AdminUploadsRoute,
+  AdminVermittlungRoute: AdminVermittlungRoute,
+  AdminWebidSimRoute: AdminWebidSimRoute,
+  AdminWhatsappRoute: AdminWhatsappRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminAssignmentsAssignmentIdRoute: AdminAssignmentsAssignmentIdRoute,
+  AdminTasksIndexRoute: AdminTasksIndexRoute,
+  AdminTasksBuilderTemplateIdRoute: AdminTasksBuilderTemplateIdRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EmployeeRoute: EmployeeRouteWithChildren,
+  AdminRoute: AdminRouteWithChildren,
+  BewerbungenRoute: BewerbungenRoute,
+  DatenschutzRoute: DatenschutzRoute,
+  DesignVorschauRoute: DesignVorschauRoute,
+  ImpressumRoute: ImpressumRoute,
+  InterviewTestRoute: InterviewTestRoute,
+  LoginRoute: LoginRoute,
+  PortalDesignsRoute: PortalDesignsRoute,
+  RegisterRoute: RegisterRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  TtsTestRoute: TtsTestRoute,
+  UnsubscribeRoute: UnsubscribeRoute,
+  AuthConfirmedRoute: AuthConfirmedRoute,
+  BewerbungVerbindenRoute: BewerbungVerbindenRoute,
+  FragenTokenRoute: FragenTokenRoute,
+  InterviewAppIdRoute: InterviewAppIdRoute,
+  TerminTokenRoute: TerminTokenRoute,
+  BewerbungIndexRoute: BewerbungIndexRoute,
+  ApiPublicAiChatRoute: ApiPublicAiChatRoute,
+  ApiPublicApplicationByTokenRoute: ApiPublicApplicationByTokenRoute,
+  ApiPublicApplicationLookupRoute: ApiPublicApplicationLookupRoute,
+  ApiPublicApplicationsRoute: ApiPublicApplicationsRoute,
+  ApiPublicAutoAssignCronRoute: ApiPublicAutoAssignCronRoute,
+  ApiPublicAutoRemindersCronRoute: ApiPublicAutoRemindersCronRoute,
+  ApiPublicBookingRoute: ApiPublicBookingRoute,
+  ApiPublicBotRecorderScriptRoute: ApiPublicBotRecorderScriptRoute,
+  ApiPublicBotRecordingsRoute: ApiPublicBotRecordingsRoute,
+  ApiPublicContactRoute: ApiPublicContactRoute,
+  ApiPublicDomainHealthCronRoute: ApiPublicDomainHealthCronRoute,
+  ApiPublicInterviewChatRoute: ApiPublicInterviewChatRoute,
+  ApiPublicInterviewVoiceRoute: ApiPublicInterviewVoiceRoute,
+  ApiPublicInvitePrefillRoute: ApiPublicInvitePrefillRoute,
+  ApiPublicLandingServerBootstrapRoute: ApiPublicLandingServerBootstrapRoute,
+  ApiPublicLandingServerHeartbeatRoute: ApiPublicLandingServerHeartbeatRoute,
+  ApiPublicLeadMailingCronRoute: ApiPublicLeadMailingCronRoute,
+  ApiPublicPortalRemindersCronRoute: ApiPublicPortalRemindersCronRoute,
+  ApiPublicResendWebhookRoute: ApiPublicResendWebhookRoute,
+  ApiPublicSmsPollCronRoute: ApiPublicSmsPollCronRoute,
+  ApiPublicTtsTestRoute: ApiPublicTtsTestRoute,
+  ApiPublicTwilioSmsInboundRoute: ApiPublicTwilioSmsInboundRoute,
+  InterviewVoiceAppIdRoute: InterviewVoiceAppIdRoute,
+  TerminBuchenTokenRoute: TerminBuchenTokenRoute,
+  ApiPublicLandingServerFilesSplatRoute: ApiPublicLandingServerFilesSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

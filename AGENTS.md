@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Imported portal architecture
+- Keep TanStack Start and the target-pinned TanStack versions; the imported portal already uses this routing and server model.
+- Retain the user-managed server and existing Supabase authentication; the owner explicitly rejected a data/account move to Lovable Cloud.
+- Keep standalone server programs and historical SQL as deployment/reference material; do not launch jobs or apply external migrations automatically.
+- Preserve the source compiler compatibility settings during import so stricter template-only flags do not alter the imported code contract.

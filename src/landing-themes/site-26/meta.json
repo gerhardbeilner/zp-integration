@@ -1,0 +1,106 @@
+{
+  "id": "site-26",
+  "kind": "site",
+  "standard": "premium-theme-v1",
+  "name": "it 4 tax GmbH",
+  "description": "Firmenwebsite mit pastellfarbenen Formen, Karriere-Seiten, kurzer Bewerbung und Kontakt zum Portal.",
+  "colors": {
+    "primary": "#5b4fc9",
+    "secondary": "#d9cff5"
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "",
+      "title": "Weniger Papier. Mehr Zeit.",
+      "seo_title": "it 4 tax GmbH – Weniger Papier. Mehr Zeit.",
+      "seo_description": "Wir digitalisieren Verwaltungsprozesse für Kanzleien und Unternehmen – verständlich, sicher und aus Karlsruhe. Jetzt Leistungen ansehen oder direkt bewerben."
+    },
+    {
+      "id": "leistungen",
+      "slug": "leistungen",
+      "title": "Was wir für Sie tun",
+      "seo_title": "Leistungen – Digitale Akte, Automatisierung, Beratung | it 4 tax",
+      "seo_description": "Digitale Akte, Prozess-Automatisierung sowie Beratung und Schulung: So optimiert it 4 tax Verwaltungsprozesse in Kanzleien und Unternehmen."
+    },
+    {
+      "id": "karriere",
+      "slug": "karriere",
+      "title": "Arbeite mit uns",
+      "seo_title": "Karriere bei it 4 tax – Remote-Jobs (Vollzeit, Teilzeit, Minijob)",
+      "seo_description": "Offene Stellen bei it 4 tax: App Tester (m/w/d) und Kundensupport (m/w/d) – remote, mit flexiblen Arbeitszeiten in Vollzeit, Teilzeit oder als Minijob. Direkt online bewerben – ohne Anschreiben."
+    },
+    {
+      "id": "karriere-app-tester",
+      "slug": "karriere/app-tester",
+      "title": "App Tester (m/w/d)",
+      "seo_title": "App Tester (m/w/d) (Remote) – it 4 tax",
+      "seo_description": "Du prüfst unsere Anwendungen, bevor sie im Alltag von Kanzleien und Unternehmen ankommen – gründlich, neugierig und mit Blick fürs Detail."
+    },
+    {
+      "id": "karriere-kundensupport",
+      "slug": "karriere/kundensupport",
+      "title": "Kundensupport (m/w/d)",
+      "seo_title": "Kundensupport (m/w/d) (Remote) – it 4 tax",
+      "seo_description": "Du bist die erste Ansprechperson für unsere Kunden und sorgst dafür, dass ihre Fragen freundlich und verständlich beantwortet werden."
+    },
+    {
+      "id": "kontakt",
+      "slug": "kontakt",
+      "title": "Schreiben Sie uns",
+      "seo_title": "Kontakt – it 4 tax GmbH, Pfauenstr. 1, Karlsruhe",
+      "seo_description": "Nehmen Sie Kontakt mit der it 4 tax GmbH in Karlsruhe auf – per Nachricht über das Kontaktformular."
+    },
+    {
+      "id": "bewerbung",
+      "slug": "bewerbung",
+      "title": "Bewirb dich bei uns",
+      "seo_title": "Jetzt bewerben – it 4 tax in Karlsruhe",
+      "seo_description": "Bewirb dich direkt online bei it 4 tax als App Tester (m/w/d) oder im Kundensupport (m/w/d) – ohne Anschreiben."
+    },
+    {
+      "id": "ueber-uns",
+      "slug": "ueber-uns",
+      "title": "IT, die Verwaltung leichter macht",
+      "seo_title": "Über uns – it 4 tax GmbH aus Karlsruhe",
+      "seo_description": "Die it 4 tax GmbH aus Karlsruhe berät zum IT-Einsatz in Unternehmen und optimiert Verwaltungsprozesse – mit Blick auf das Steuerberatungsumfeld."
+    },
+    {
+      "id": "impressum",
+      "slug": "impressum",
+      "title": "Impressum",
+      "seo_title": "Impressum – it 4 tax GmbH",
+      "seo_description": "Impressum und Anbieterkennzeichnung der it 4 tax GmbH, Pfauenstr. 1, 76199 Karlsruhe."
+    },
+    {
+      "id": "datenschutz",
+      "slug": "datenschutz",
+      "title": "Datenschutz",
+      "seo_title": "Datenschutzerklärung – it 4 tax GmbH",
+      "seo_description": "Welche Daten die Webseite der it 4 tax GmbH verarbeitet: Bewerbungen, Kontaktanfragen, Besuchsstatistik und Hosting."
+    }
+  ],
+  "slots": [
+    {
+      "key": "contact_email",
+      "label": "Kontakt-E-Mail",
+      "type": "text",
+      "group": "Kontakt",
+      "default": ""
+    },
+    {
+      "key": "legal_impressum",
+      "label": "Impressum",
+      "type": "longtext",
+      "group": "Rechtstexte",
+      "default": "<section class=\"relative flex min-h-[340px] flex-col items-center justify-center overflow-hidden px-5 py-14 text-center lg:min-h-[420px]\"><div aria-hidden=\"true\" class=\"pointer-events-none absolute left-1/2 top-6 h-[280px] w-[320px] -translate-x-1/2 opacity-70 lg:h-[340px] lg:w-[420px]\"><div class=\"parallax h-full w-full\" style=\"--depth:12;--sdepth:0.12\"><div class=\"pop-in h-full w-full\" style=\"animation-delay:0ms\"><div class=\"float-slow h-full w-full\" style=\"animation-delay:-0ms\"><div class=\"blob h-full w-full\"></div></div></div></div></div><div aria-hidden=\"true\" class=\"pointer-events-none absolute left-[6%] top-10 h-12 w-12 lg:left-[20%] lg:top-16 lg:h-20 lg:w-20\"><div class=\"parallax h-full w-full\" style=\"--depth:30;--sdepth:-0.1\"><div class=\"pop-in h-full w-full\" style=\"animation-delay:150ms\"><div class=\"float h-full w-full\" style=\"animation-delay:-450ms\"><div class=\"orb-lav h-full w-full rounded-full\"></div></div></div></div></div><div aria-hidden=\"true\" class=\"pointer-events-none absolute bottom-8 right-[7%] h-8 w-8 lg:bottom-14 lg:right-[22%] lg:h-12 lg:w-12\"><div class=\"parallax h-full w-full\" style=\"--depth:-22;--sdepth:-0.2\"><div class=\"pop-in h-full w-full\" style=\"animation-delay:300ms\"><div class=\"float h-full w-full\" style=\"animation-delay:-900ms\"><div class=\"orb-sky h-full w-full rounded-full\"></div></div></div></div></div><h1 class=\"relative max-w-[820px] text-balance text-[40px] font-black leading-[1.02] tracking-tight sm:text-[52px] lg:text-[64px]\"><span class=\"line\"><span>Impressum</span></span></h1></section><div class=\"mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-14 pb-20\"><div class=\"\" style=\"--reveal-delay:0ms\"><div class=\"mx-auto max-w-[820px] rounded-card bg-card p-7 shadow-card sm:p-12 [&amp;_a]:font-bold [&amp;_a]:text-foreground [&amp;_a]:underline [&amp;_a]:underline-offset-4 [&amp;_h2]:mt-10 [&amp;_h2]:text-[22px] [&amp;_h2]:font-extrabold [&amp;_h2:first-child]:mt-0 [&amp;_li]:mt-1.5 [&amp;_p]:mt-3 [&amp;_p]:text-[15px] [&amp;_p]:leading-relaxed [&amp;_p]:text-muted-foreground [&amp;_ul]:mt-3 [&amp;_ul]:list-disc [&amp;_ul]:pl-5 [&amp;_ul]:text-[15px] [&amp;_ul]:leading-relaxed [&amp;_ul]:text-muted-foreground\"><h2>Angaben gemäß § 5 DDG</h2><p>it 4 tax GmbH<br/>Pfauenstr. 1<br/>D-76199 Karlsruhe</p><h2>Vertreten durch</h2><p>Geschäftsführer: Markus Florian Appel</p><h2>Kontakt</h2><p>E-Mail: wird ergänzt<br/>Telefon: wird ergänzt</p><h2>Registereintrag</h2><p>Registergericht: Amtsgericht Mannheim<br/>Registernummer: HRB 754340<br/>EU-ID: DEB8535.HRB754340</p><h2>Gegenstand des Unternehmens</h2><p>Beratung im Bereich IT sowie zum IT-Einsatz in Unternehmen zur Optimierung von Verwaltungsprozessen.</p></div></div></div>"
+    },
+    {
+      "key": "legal_datenschutz",
+      "label": "Datenschutz",
+      "type": "longtext",
+      "group": "Rechtstexte",
+      "default": "<section class=\"relative flex min-h-[340px] flex-col items-center justify-center overflow-hidden px-5 py-14 text-center lg:min-h-[420px]\"><div aria-hidden=\"true\" class=\"pointer-events-none absolute left-1/2 top-6 h-[280px] w-[320px] -translate-x-1/2 opacity-70 lg:h-[340px] lg:w-[420px]\"><div class=\"parallax h-full w-full\" style=\"--depth:12;--sdepth:0.12\"><div class=\"pop-in h-full w-full\" style=\"animation-delay:0ms\"><div class=\"float-slow h-full w-full\" style=\"animation-delay:-0ms\"><div class=\"blob h-full w-full\"></div></div></div></div></div><div aria-hidden=\"true\" class=\"pointer-events-none absolute left-[6%] top-10 h-12 w-12 lg:left-[20%] lg:top-16 lg:h-20 lg:w-20\"><div class=\"parallax h-full w-full\" style=\"--depth:30;--sdepth:-0.1\"><div class=\"pop-in h-full w-full\" style=\"animation-delay:150ms\"><div class=\"float h-full w-full\" style=\"animation-delay:-450ms\"><div class=\"orb-mint h-full w-full rounded-full\"></div></div></div></div></div><div aria-hidden=\"true\" class=\"pointer-events-none absolute bottom-8 right-[7%] h-8 w-8 lg:bottom-14 lg:right-[22%] lg:h-12 lg:w-12\"><div class=\"parallax h-full w-full\" style=\"--depth:-22;--sdepth:-0.2\"><div class=\"pop-in h-full w-full\" style=\"animation-delay:300ms\"><div class=\"float h-full w-full\" style=\"animation-delay:-900ms\"><div class=\"orb-sky h-full w-full rounded-full\"></div></div></div></div></div><h1 class=\"relative max-w-[820px] text-balance text-[40px] font-black leading-[1.02] tracking-tight sm:text-[52px] lg:text-[64px]\"><span class=\"line\"><span>Datenschutz</span></span></h1></section><div class=\"mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-14 pb-20\"><div class=\"\" style=\"--reveal-delay:0ms\"><div class=\"mx-auto max-w-[820px] rounded-card bg-card p-7 shadow-card sm:p-12 [&amp;_a]:font-bold [&amp;_a]:text-foreground [&amp;_a]:underline [&amp;_a]:underline-offset-4 [&amp;_h2]:mt-10 [&amp;_h2]:text-[22px] [&amp;_h2]:font-extrabold [&amp;_h2:first-child]:mt-0 [&amp;_li]:mt-1.5 [&amp;_p]:mt-3 [&amp;_p]:text-[15px] [&amp;_p]:leading-relaxed [&amp;_p]:text-muted-foreground [&amp;_ul]:mt-3 [&amp;_ul]:list-disc [&amp;_ul]:pl-5 [&amp;_ul]:text-[15px] [&amp;_ul]:leading-relaxed [&amp;_ul]:text-muted-foreground\"><h2>Verantwortlicher</h2><p>it 4 tax GmbH, Pfauenstr. 1, D-76199 Karlsruhe, vertreten durch den Geschäftsführer Markus Florian Appel.</p><h2>Bewerbungen</h2><p>Wenn Sie sich über unser Bewerbungsformular bewerben, verarbeiten wir die Angaben, die Sie dort machen: Name, E-Mail-Adresse, Telefonnummer (freiwillig), die gewählte Stelle, Ihre Nachricht (freiwillig) und Ihren Lebenslauf. Die Daten werden verschlüsselt an unser eigenes System übertragen und ausschließlich zur Bearbeitung Ihrer Bewerbung verwendet (§ 26 BDSG, Art. 6 Abs. 1 lit. b DSGVO).</p><p>Wir löschen Bewerbungsdaten, sobald sie für das Bewerbungsverfahren nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</p><h2>Kontaktformular</h2><p>Wenn Sie uns über das Kontaktformular schreiben, verarbeiten wir Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht, um Ihre Anfrage zu beantworten (Art. 6 Abs. 1 lit. b und f DSGVO). Die Daten werden verschlüsselt an unser eigenes System übertragen.</p><h2>Besuchsstatistik</h2><p>Wir nutzen die Besuchsstatistik von Lovable. Sie verwendet keine Cookies, speichert nichts auf Ihrem Gerät, bewahrt keine IP-Adressen auf und identifiziert Sie nicht. Lovable erhebt diese Daten für uns. <a href=\"https://lovable.dev/privacy\" rel=\"noreferrer\" target=\"_blank\">Lovables Datenschutzerklärung</a> erläutert, wie Lovable damit umgeht.</p><p>Erfasst werden:</p><ul><li>die besuchten Seiten und von welcher Seite Sie zu uns gekommen sind</li><li>Land, Browser, Betriebssystem und Gerätetyp</li><li>die Verweildauer, die Ladegeschwindigkeit der Seiten und Fehler</li><li>welche Schaltflächen und Links angeklickt werden</li></ul><p>Detaillierte Daten werden 90 Tage aufbewahrt, tägliche Zusammenfassungen ein Jahr.</p><p>Wir erfassen Klicks bei allen Besuchern, es sei denn, Ihr Browser sendet ein Global-Privacy-Control-Signal. Grundlegende Besuchsstatistiken zählen wir bei allen Besuchern: besuchte Seiten, Verweildauer, Ladegeschwindigkeit und Fehler. Dabei werden keine Cookies verwendet und Sie werden nicht identifiziert.</p><h2>Hosting</h2><p>Unser Hosting-Anbieter setzt ein technisch notwendiges Cookie. Es stellt sicher, dass jede Seite, die Sie laden, aus derselben Version der Webseite stammt. Es enthält keine Informationen über Sie und läuft innerhalb von 7 Tagen ab.</p><h2>Schriftarten</h2><p>Die Schriftart dieser Webseite wird von unserem eigenen Server geladen. Dabei wird keine Verbindung zu Dritten aufgebaut.</p><h2>Ihre Rechte</h2><p>Sie haben das Recht auf Auskunft über Ihre gespeicherten Daten, auf Berichtigung, Löschung und Einschränkung der Verarbeitung, auf Datenübertragbarkeit sowie auf Widerspruch gegen die Verarbeitung. Eine erteilte Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen. Außerdem können Sie sich bei einer Datenschutzaufsichtsbehörde beschweren.</p></div></div></div>"
+    }
+  ]
+}
