@@ -503,12 +503,20 @@ export const sendPortalMail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({
     to: z.string().trim().toLowerCase().email().max(254),
+    toName: z.string().trim().max(200).nullable().optional(),
     tenantId: z.string().uuid(),
     subject: z.string().trim().min(1).max(300),
     text: z.string().trim().min(1).max(8000),
     profileId: z.string().uuid().nullable().optional(),
     applicationId: z.string().uuid().nullable().optional(),
     override: z.boolean().optional(),
+    // Weitere Empfänger: jeder bekommt eine eigene Mail, niemals CC/BCC.
+    recipients: z.array(z.object({
+      email: z.string().trim().toLowerCase().email().max(254),
+      name: z.string().trim().max(200).nullable().optional(),
+      profileId: z.string().uuid().nullable().optional(),
+      applicationId: z.string().uuid().nullable().optional(),
+    })).max(49).default([]),
     attachments: z.array(z.object({
       name: z.string().trim().min(1).max(200),
       type: z.string().max(120).default("application/octet-stream"),
@@ -519,60 +527,58 @@ export const sendPortalMail = createServerFn({ method: "POST" })
     const access = await requireMailAccess(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
-    if (access === "caller") {
-      const { data: ok } = await (context.supabase as any).rpc("caller_can_see_mail", {
-        _user_id: context.userId, _app_id: data.applicationId ?? null, _profile_id: data.profileId ?? null, _peer: data.to,
-      });
-      if (!ok) throw new Error("Diese Person ist dir nicht zugewiesen.");
-      data.override = false;
-    }
-    if (!data.profileId && !data.applicationId) {
-      const m = await resolveByEmail(db, data.to, data.tenantId);
-      if (m) { data.profileId = m.profile_id; data.applicationId = m.application_id; }
-    }
-    const { data: blocked } = await db.from("applications").select("id, lead_mail_status, lead_mail_error")
-      .ilike("email", data.to).in("lead_mail_status", ["unsubscribed", "bounced"]).limit(1);
-    if (blocked?.length && !data.profileId) {
-      if (!data.override) {
-        const { mailBlockMessage } = await import("@/lib/lead-mailing");
-        throw new Error(mailBlockMessage(blocked[0].lead_mail_status, blocked[0].lead_mail_error));
+    const { loadResendConfig, loadSignature, storeAttachment, dedupeMailTargets, sendPortalMailIndividually } = await import("@/lib/lead-mailing.server");
+    const { mailBlockMessage, checkMailAttachments } = await import("@/lib/lead-mailing");
+    const targets = dedupeMailTargets([
+      { email: data.to, name: data.toName ?? null, profileId: data.profileId ?? null, applicationId: data.applicationId ?? null },
+      ...data.recipients,
+    ]);
+    if (access === "caller") data.override = false;
+    // Erst alle Empfänger prüfen, dann senden – so geht bei einer Sperre keine halbe Runde raus.
+    const unblock: string[] = [];
+    for (const t of targets) {
+      if (access === "caller") {
+        const { data: ok } = await (context.supabase as any).rpc("caller_can_see_mail", {
+          _user_id: context.userId, _app_id: t.applicationId ?? null, _profile_id: t.profileId ?? null, _peer: t.email,
+        });
+        if (!ok) throw new Error("Diese Person ist dir nicht zugewiesen.");
       }
-      // Admin hebt die Sperre bewusst auf.
+      if (!t.profileId && !t.applicationId) {
+        const m = await resolveByEmail(db, t.email, data.tenantId);
+        if (m) { t.profileId = m.profile_id; t.applicationId = m.application_id; }
+      }
+      const { data: blocked } = await db.from("applications").select("id, lead_mail_status, lead_mail_error")
+        .ilike("email", t.email).in("lead_mail_status", ["unsubscribed", "bounced"]).limit(1);
+      if (blocked?.length && !t.profileId) {
+        if (!data.override) {
+          throw new Error(mailBlockMessage(blocked[0].lead_mail_status, blocked[0].lead_mail_error) + (targets.length > 1 ? ` (${t.email})` : ""));
+        }
+        unblock.push(t.email);
+      }
+    }
+    // Admin hebt die Sperre bewusst auf.
+    for (const email of unblock) {
       await db.from("applications").update({ lead_mail_status: "replied", lead_mail_error: null })
-        .ilike("email", data.to).in("lead_mail_status", ["unsubscribed", "bounced"]);
+        .ilike("email", email).in("lead_mail_status", ["unsubscribed", "bounced"]);
     }
     const { data: s } = await db.from("lead_mail_settings").select("sender_email, sender_name").eq("tenant_id", data.tenantId).maybeSingle();
     if (!s?.sender_email) throw new Error("Für diese Firma ist keine Absender-Adresse hinterlegt (Einstellungen → E-Mail).");
-    const { loadResendConfig, sendViaResend, loadSignature, storeAttachment } = await import("@/lib/lead-mailing.server");
     const { apiKey } = await loadResendConfig();
     if (!apiKey) throw new Error("Resend-Schlüssel fehlt (Einstellungen → E-Mail).");
-    const { checkMailAttachments } = await import("@/lib/lead-mailing");
     const files = data.attachments.map((a) => ({ ...a, bytes: Uint8Array.from(atob(a.data), (c) => c.charCodeAt(0)) }));
     const problem = checkMailAttachments(files.map((f) => ({ name: f.name, size: f.bytes.byteLength })));
     if (problem) throw new Error(problem);
     const stored: Awaited<ReturnType<typeof storeAttachment>>[] = [];
     for (const f of files) stored.push(await storeAttachment(db, `out/${data.tenantId}`, f.name, f.type, f.bytes));
-    // Art des Verlaufs: Mitarbeiter, Lead (bekannter Lead-Verlauf) oder frei.
-    const { data: prev } = await db.from("lead_messages").select("kind, application_id")
-      .eq("peer_email", data.to).order("created_at", { ascending: false }).limit(1).maybeSingle();
-    const prevKind = prev?.kind === "contact" ? "lead" : prev?.kind;
-    const kind = data.profileId ? "employee" : prevKind ?? (data.applicationId ? "lead" : "other");
-    const name = (s.sender_name ?? "").replace(/["<>]/g, "");
-    const r = await sendViaResend({
-      apiKey, from: name ? `"${name}" <${s.sender_email}>` : s.sender_email, to: data.to,
-      subject: data.subject, text: data.text, replyTo: s.sender_email,
-      kind: kind === "lead" ? "lead" : kind === "employee" ? "employee" : "other",
+    const { sent, failed } = await sendPortalMailIndividually(db, {
+      recipients: targets, tenantId: data.tenantId, senderEmail: s.sender_email, senderName: s.sender_name ?? null,
+      apiKey, subject: data.subject, text: data.text,
       signature: await loadSignature(data.tenantId, s.sender_email),
       attachments: files.map((f) => ({ filename: f.name, content: f.data })),
+      stored, personalize: targets.length > 1,
     });
-    await db.from("lead_messages").insert({
-      attachments: stored,
-      application_id: data.applicationId ?? prev?.application_id ?? null, profile_id: data.profileId ?? null,
-      tenant_id: data.tenantId, direction: "out", from_email: s.sender_email, to_email: data.to,
-      peer_email: data.to, kind, subject: data.subject, body_text: data.text, provider_id: r.id || null, handled: true,
-    });
-    await db.from("lead_messages").update({ handled: true }).eq("direction", "in").eq("peer_email", data.to);
-    return { ok: true };
+    if (!sent.length) throw new Error(failed[0]?.error ?? "Senden fehlgeschlagen");
+    return { ok: true, sent: sent.length, failed };
   });
 
 export const getMailStatuses = createServerFn({ method: "POST" })

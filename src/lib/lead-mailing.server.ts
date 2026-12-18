@@ -437,3 +437,80 @@ async function storeInboundAttachments(db: any, providerId: string): Promise<Sto
     return [];
   }
 }
+
+export type PortalMailTarget = { email: string; profileId?: string | null; applicationId?: string | null; name?: string | null };
+
+/** Jede Adresse nur einmal (Groß-/Kleinschreibung egal); die erste Angabe gewinnt. */
+export function dedupeMailTargets(list: PortalMailTarget[]): PortalMailTarget[] {
+  const seen = new Set<string>();
+  const out: PortalMailTarget[] = [];
+  for (const t of list) {
+    const email = t.email.trim().toLowerCase();
+    if (!email || seen.has(email)) continue;
+    seen.add(email);
+    out.push({ ...t, email });
+  }
+  return out;
+}
+
+/**
+ * Einzelversand aus dem Postfach: jede Person bekommt eine eigene E-Mail, in der nur ihre
+ * eigene Adresse im „An“ steht, und einen eigenen Verlaufseintrag. Es gibt bewusst kein CC/BCC –
+ * Empfänger dürfen sich gegenseitig nie sehen (DSGVO).
+ */
+export async function sendPortalMailIndividually(db: any, opts: {
+  recipients: PortalMailTarget[]; tenantId: string; senderEmail: string; senderName: string | null;
+  apiKey: string; subject: string; text: string; signature?: MailSignature;
+  attachments?: { filename: string; content: string }[]; stored?: StoredAttachment[];
+  /** Platzhalter {Vorname}/{Nachname} je Empfänger ersetzen (nur beim Versand an mehrere). */
+  personalize?: boolean;
+  /** Pause zwischen zwei Mails, damit das Resend-Limit nicht greift. */
+  pauseMs?: number;
+}): Promise<{ sent: string[]; failed: { email: string; error: string }[] }> {
+  const { fillMailTemplate } = await import("./mail-template-fill");
+  const sent: string[] = [];
+  const failed: { email: string; error: string }[] = [];
+  const pause = opts.pauseMs ?? 600;
+  for (const [i, t] of opts.recipients.entries()) {
+    if (i > 0 && pause > 0) await new Promise((r) => setTimeout(r, pause));
+    let providerId = "";
+    let kind = "other";
+    let prevApplicationId: string | null = null;
+    const parts = (t.name ?? "").trim().split(/\s+/).filter(Boolean);
+    const vars = { Vorname: parts[0] ?? "", Nachname: parts.slice(1).join(" "), Firma: "{Firma}" };
+    const subject = opts.personalize ? fillMailTemplate(opts.subject, vars).trim() || opts.subject : opts.subject;
+    const text = opts.personalize ? fillMailTemplate(opts.text, vars).trim() || opts.text : opts.text;
+    try {
+      // Art des Verlaufs: Mitarbeiter, Lead (bekannter Lead-Verlauf) oder frei.
+      const { data: prev } = await db.from("lead_messages").select("kind, application_id")
+        .eq("peer_email", t.email).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      const prevKind = prev?.kind === "contact" ? "lead" : prev?.kind;
+      kind = t.profileId ? "employee" : prevKind ?? (t.applicationId ? "lead" : "other");
+      prevApplicationId = prev?.application_id ?? null;
+      const r = await sendViaResend({
+        apiKey: opts.apiKey, from: fromHeader(opts.senderName, opts.senderEmail), to: t.email,
+        subject, text, replyTo: opts.senderEmail,
+        kind: kind === "lead" ? "lead" : kind === "employee" ? "employee" : "other",
+        ...(opts.signature ? { signature: opts.signature } : {}),
+        ...(opts.attachments?.length ? { attachments: opts.attachments } : {}),
+      });
+      providerId = r.id;
+    } catch (e) {
+      failed.push({ email: t.email, error: e instanceof Error ? e.message : String(e) });
+      continue;
+    }
+    sent.push(t.email);
+    try {
+      await db.from("lead_messages").insert({
+        attachments: opts.stored ?? [],
+        application_id: t.applicationId ?? prevApplicationId, profile_id: t.profileId ?? null,
+        tenant_id: opts.tenantId, direction: "out", from_email: opts.senderEmail, to_email: t.email,
+        peer_email: t.email, kind, subject, body_text: text, provider_id: providerId || null, handled: true,
+      });
+      await db.from("lead_messages").update({ handled: true }).eq("direction", "in").eq("peer_email", t.email);
+    } catch (e) {
+      console.error("[portal-mail] Verlauf konnte nicht gespeichert werden", e);
+    }
+  }
+  return { sent, failed };
+}
