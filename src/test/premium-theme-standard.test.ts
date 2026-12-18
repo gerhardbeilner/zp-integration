@@ -61,7 +61,10 @@ describe("Premium-Theme-Standard", () => {
           ...meta.slots.map((s: any) => /^assets\/(.+)$/.exec(String(s.default))).filter(Boolean),
         ].map((m: any) => m[1]);
         for (const r of new Set(refs)) {
-          expect(existsSync(join(base, "assets", r)), r).toBe(true);
+          const local = existsSync(join(base, "assets", r));
+          const pointer = join(base, "assets", r.replace(/\.[^.]+$/, ".asset.json"));
+          const stored = existsSync(pointer) && typeof JSON.parse(readFileSync(pointer, "utf8")).url === "string";
+          expect(local || stored, r).toBe(true);
           expect(THEME_ASSETS[id]?.[r], r).toBeTruthy();
         }
       });

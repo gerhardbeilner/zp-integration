@@ -30,7 +30,7 @@ beforeAll(async () => {
     CREATE TABLE public.contracts (id integer PRIMARY KEY, tenant_id uuid REFERENCES public.tenants, content text);
     CREATE TABLE public.documents (id integer PRIMARY KEY, tenant_id uuid REFERENCES public.tenants, path text);
   `);
-  migration = await readFile(new URL("../../supabase/manual-migrations/20261205002000_portal_legal_archive.sql", import.meta.url), "utf8");
+  migration = await readFile(new URL("../../import-reference/supabase/manual-migrations/20261205002000_portal_legal_archive.sql", import.meta.url), "utf8");
   await db.exec(migration);
 }, 30_000);
 afterAll(async () => { await db?.close(); });

@@ -15,7 +15,7 @@ beforeAll(async()=>{
     CREATE TABLE lead_messages(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),peer_email text,from_email text,to_email text,direction text,
       application_id uuid,profile_id uuid,tenant_id uuid,subject text,body_text text,kind text,created_at timestamptz DEFAULT now(),opened_at timestamptz);
   `);
-  await db.exec(await readFile(new URL('../../supabase/manual-migrations/20261215080000_portal_mailbox.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../../import-reference/supabase/manual-migrations/20261215080000_portal_mailbox.sql',import.meta.url),'utf8'));
 },30000);
 afterAll(async()=>{await db?.close();});
 beforeEach(async()=>{await db.exec(`TRUNCATE lead_messages,mail_thread_state,mail_thread_folders,tenants;
