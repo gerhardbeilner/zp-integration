@@ -140,7 +140,7 @@ export default function StepContract({
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : (
-        <div className="rounded-xl border border-border bg-muted/30 p-5 max-h-64 overflow-y-auto text-xs text-foreground/80 leading-relaxed whitespace-pre-wrap font-mono">
+        <div className="rounded-xl border border-border bg-muted/30 p-5 max-h-72 overflow-y-auto text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
           {contractContent}
         </div>
       )}

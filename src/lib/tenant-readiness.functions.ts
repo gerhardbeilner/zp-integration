@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { hasMailSender } from "./mail-sender";
+import { hasMailSender, withResolvedSenders } from "./mail-sender";
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
   const { data, error } = await ctx.supabase
@@ -74,7 +74,7 @@ export const getTenantReadiness = createServerFn({ method: "POST" })
         sb.from("lead_mail_settings").select("tenant_id,sender_email"),
       ]);
     const senderTenants = new Set(
-      ((senders ?? []) as any[]).filter((r) => hasMailSender(r)).map((r) => String(r.tenant_id)),
+      withResolvedSenders((senders ?? []) as any[], (tenants ?? []) as any[]).filter((r) => hasMailSender(r)).map((r) => String(r.tenant_id)),
     );
 
     const scheduleIds = (schedules ?? []).map((s: any) => s.id);
@@ -119,12 +119,12 @@ export const getTenantReadiness = createServerFn({ method: "POST" })
       const hasSender = senderTenants.has(t.id);
       checks.push(
         hasSender
-          ? ok({ key: "mail_sender", group: "Mails", label: "E-Mail-Absender hinterlegt", detail: "Zugangsdaten und Erinnerungen gehen von der Adresse der Firma raus." })
+          ? ok({ key: "mail_sender", group: "Mails", label: "E-Mail-Absender vorhanden", detail: "Zugangsdaten und Erinnerungen gehen von der Adresse der Firma raus (eigener Eintrag, Kontakt-E-Mail oder info@Domain)." })
           : {
               key: "mail_sender",
               group: "Mails",
-              label: "E-Mail-Absender hinterlegt",
-              detail: "Ohne Absender-Adresse bekommen Bewerber keine Mail mit ihren Zugangsdaten.",
+              label: "E-Mail-Absender vorhanden",
+              detail: "Für diese Firma ist weder eine Domain noch eine Absender-Adresse hinterlegt – Bewerber bekommen keine Mail mit ihren Zugangsdaten.",
               severity: "block",
               href: "/admin/settings",
               search: { section: "mail" },

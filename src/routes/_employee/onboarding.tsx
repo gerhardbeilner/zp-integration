@@ -7,7 +7,7 @@ export const Route = createFileRoute("/_employee/onboarding")({
 import { useState, useEffect } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
-import { OnboardingStepHeader } from "@/components/OnboardingStepHeader";
+import { OnboardingStepHeader, OnboardingStepHelp } from "@/components/OnboardingStepHeader";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -248,7 +248,7 @@ function OnboardingPage() {
     return (
       <div className="min-h-screen bg-background">
         <header className="border-b border-border bg-card">
-          <div className="container flex items-center justify-between py-4">
+          <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 py-4">
             <div className="flex items-center gap-3">
               <Button variant="ghost" size="sm" onClick={() => navigate("/dashboard")}>
                 <ArrowLeft className="h-4 w-4" />
@@ -258,7 +258,7 @@ function OnboardingPage() {
             <Badge className="bg-status-active/15 text-status-active">Abgeschlossen</Badge>
           </div>
         </header>
-        <main className="container py-8 max-w-2xl">
+        <main className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8 py-6">
           <Card className="border-accent/50 animate-fade-in">
             <CardContent className="pt-6 text-center space-y-4">
               <CheckCircle2 className="h-12 w-12 text-accent mx-auto" />
@@ -282,7 +282,7 @@ function OnboardingPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
-        <div className="container flex items-center justify-between py-4">
+        <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 py-4">
           <div className="flex items-center gap-3">
             <h1 className="text-xl font-heading font-bold">Onboarding</h1>
           </div>
@@ -292,7 +292,7 @@ function OnboardingPage() {
         </div>
       </header>
 
-      <main className="container py-8 max-w-2xl space-y-6">
+      <main className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <OnboardingStepHeader step={3} />
         <Progress value={progress} className="h-2" />
 
@@ -332,6 +332,7 @@ function OnboardingPage() {
             </Button>
           )}
         </div>
+        <OnboardingStepHelp />
       </main>
     </div>
   );

@@ -250,7 +250,7 @@ export function ComposeMailDialog({ open, onOpenChange, profileId, userId, appli
                 ))}
               </select>
               {senders.length > 0 && !senders.some((s) => s.sender_email) && (
-                <p className="text-xs text-destructive">Noch keine Absender-Adresse hinterlegt. <a href="/admin/tenants" className="underline">Zu Firmen & Domains</a></p>
+                <p className="text-xs text-destructive">Für keine Firma ist eine Domain hinterlegt. <a href="/admin/tenants" className="underline">Zu Firmen & Domains</a></p>
               )}
               <button type="button" className="text-xs text-muted-foreground underline" onClick={() => setShowAll((v) => !v)}>
                 {showAll ? "Nur eingerichtete Firmen" : "Alle Firmen anzeigen"}
@@ -274,7 +274,7 @@ export function ComposeMailDialog({ open, onOpenChange, profileId, userId, appli
           </div>
           <AttachmentPicker value={files} onChange={setFiles} />
           {!hasKey && <p className="text-xs text-destructive">Kein Resend-Schlüssel gespeichert – unter Einstellungen → E-Mail hinterlegen.</p>}
-          {sender && !sender.sender_email && <p className="text-xs text-destructive">Für diese Firma ist noch kein Absender unter Einstellungen → E-Mail hinterlegt.</p>}
+          {sender && !sender.sender_email && <p className="text-xs text-destructive">Für diese Firma ist keine Domain hinterlegt – daher kein Absender möglich.</p>}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Abbrechen</Button>

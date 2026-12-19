@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { evaluateBulkCandidates, renderBulkTemplate, type BulkCandidateInput } from "./bulk-mail";
 import { normalizeMailAddress } from "./lead-mailing";
-import { hasMailSender } from "./mail-sender";
+import { hasMailSender, withResolvedSenders } from "./mail-sender";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data: ok } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -54,7 +54,7 @@ export const previewBulkCampaign = createServerFn({ method: "POST" })
       : null;
 
     const [tenantsRes, sendersRes, msgsRes, folderRes] = await Promise.all([
-      db.from("tenants").select("id, name, archived_at"),
+      db.from("tenants").select("id, name, domain, primary_domain, company_email, archived_at"),
       db.from("lead_mail_settings").select("tenant_id, sender_email"),
       db.from("lead_messages").select("peer_email, direction, created_at, bounced_at, status").order("created_at", { ascending: false }).limit(5000),
       data.folderId
@@ -67,8 +67,8 @@ export const previewBulkCampaign = createServerFn({ method: "POST" })
       if (!t.archived_at) activeTenants.set(t.id, t.name);
     }
     const activeSendersByTenant: Record<string, string> = {};
-    for (const s of (sendersRes.data ?? []) as any[]) {
-      if (s.tenant_id && hasMailSender(s) && activeTenants.has(s.tenant_id)) {
+    for (const s of withResolvedSenders((sendersRes.data ?? []) as any[], (tenantsRes.data ?? []) as any[])) {
+      if (s.tenant_id && s.sender_email && hasMailSender(s) && activeTenants.has(s.tenant_id)) {
         activeSendersByTenant[s.tenant_id] = s.sender_email.trim();
       }
     }
@@ -247,11 +247,11 @@ export const processBulkBatch = createServerFn({ method: "POST" })
     const [sendersRes, tenantsRes] = tenantIds.length
       ? await Promise.all([
           db.from("lead_mail_settings").select("*").in("tenant_id", tenantIds),
-          db.from("tenants").select("id, name, company_email, company_phone, company_address, company_register_court, company_register_number, logo_url, primary_color").in("id", tenantIds),
+          db.from("tenants").select("id, name, domain, primary_domain, company_email, company_phone, company_address, company_register_court, company_register_number, logo_url, primary_color").in("id", tenantIds),
         ])
       : [{ data: [] }, { data: [] }];
 
-    const senderByTenant = new Map<string, any>((sendersRes.data ?? []).map((s: any) => [s.tenant_id, s]));
+    const senderByTenant = new Map<string, any>(withResolvedSenders((sendersRes.data ?? []) as any[], (tenantsRes.data ?? []) as any[]).map((s) => [s.tenant_id, s]));
     const tenantById = new Map<string, any>((tenantsRes.data ?? []).map((t: any) => [t.id, t]));
 
     let sentNow = 0;

@@ -12,7 +12,12 @@ import { Label } from "@/components/ui/label";
 
 const QUERY_KEY = ["mail-settings"];
 
-type Company = { tenant_id: string; name: string; domain: string; sender_email: string | null; sender_name: string | null };
+type Company = {
+  tenant_id: string; name: string; domain: string; sender_email: string | null; sender_name: string | null;
+  active_email: string | null; active_name: string | null; active_source: "eigener" | "firma" | "standard" | null;
+};
+
+const SOURCE_LABEL = { eigener: "eigene Adresse", firma: "Kontakt-E-Mail der Firma", standard: "automatisch" } as const;
 
 /** Der eine Resend-Zugang des Portals und der Absender jeder Firma. Gespeicherte Schlüssel werden nie wieder angezeigt. */
 export function MailAccessCard() {
@@ -72,7 +77,7 @@ export function MailAccessCard() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2"><AtSign className="h-4 w-4" />Absender je Firma</CardTitle>
-          <CardDescription>Jede Firma schreibt mit ihrer eigenen Adresse – auch die Mail zum Zurücksetzen des Passworts. Die Domain muss vorher in Resend unter „Domains“ bestätigt sein.</CardDescription>
+          <CardDescription>Jede Firma schreibt automatisch mit ihrer eigenen Adresse – auch die Mail zum Zurücksetzen des Passworts. Du musst hier nichts eintragen: ohne Eintrag gilt die Kontakt-E-Mail der Firma, sonst info@ ihrer Domain. Die Domain muss in Resend unter „Domains“ bestätigt sein.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {settings.data?.companies.length === 0 && <p className="text-sm text-muted-foreground">Noch keine Firma angelegt.</p>}
@@ -98,16 +103,21 @@ function SenderRow({ company, onSaved }: { company: Company; onSaved: () => void
     <form className="rounded-lg border border-border p-4 space-y-3" onSubmit={(e) => { e.preventDefault(); mutation.mutate(); }}>
       <div className="min-w-0">
         <p className="text-sm font-medium truncate">{company.name}</p>
-        <p className="text-xs text-muted-foreground truncate">{company.domain || "Keine Domain hinterlegt"} · {company.sender_email ? "Absender hinterlegt" : "Noch kein Absender"}</p>
+        {company.active_email && company.active_source ? (
+          <p className="text-sm break-all">Sendet als <span className="font-medium">{company.active_email}</span> <span className="text-xs text-muted-foreground">({SOURCE_LABEL[company.active_source]})</span></p>
+        ) : (
+          <p className="text-sm text-destructive">Kein Versand möglich – für diese Firma ist keine Domain hinterlegt.</p>
+        )}
       </div>
+      <p className="text-xs text-muted-foreground">Nur ausfüllen, wenn diese Firma mit einer anderen Adresse senden soll.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor={`${idBase}-email`}>Absender-Adresse</Label>
-          <Input id={`${idBase}-email`} type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={company.domain ? `info@${company.domain}` : "info@firma.de"} />
+          <Label htmlFor={`${idBase}-email`}>Andere Absender-Adresse (optional)</Label>
+          <Input id={`${idBase}-email`} type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="leer = automatisch" />
         </div>
         <div className="space-y-2">
-          <Label htmlFor={`${idBase}-name`}>Absender-Name</Label>
-          <Input id={`${idBase}-name`} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} placeholder={company.name} />
+          <Label htmlFor={`${idBase}-name`}>Anderer Absender-Name (optional)</Label>
+          <Input id={`${idBase}-name`} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} placeholder="leer = Firmenname" />
         </div>
       </div>
       <Button type="submit" size="sm" variant="outline" disabled={!changed || mutation.isPending} className="gap-2"><Save className="h-4 w-4" />{mutation.isPending ? "Speichern…" : "Absender speichern"}</Button>

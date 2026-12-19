@@ -68,7 +68,7 @@ async function resolveTenant(admin: any, host: string | null) {
   const norm = normalizeDomain(host);
   const { data: tenants } = await admin
     .from("tenants")
-    .select("id,name,domain,primary_domain,domain_aliases,logo_url,primary_color,sender_email,sender_name,reply_to_email,smtp_host,smtp_port,smtp_username,smtp_password,reset_email_subject,reset_email_body,is_active,emails_paused,emails_paused_reason")
+    .select("id,name,domain,primary_domain,domain_aliases,company_email,logo_url,primary_color,sender_email,sender_name,reply_to_email,smtp_host,smtp_port,smtp_username,smtp_password,reset_email_subject,reset_email_body,is_active,emails_paused,emails_paused_reason")
     .eq("is_active", true);
   if (!tenants || tenants.length === 0) return null;
   if (!norm) return tenants[0];
@@ -208,7 +208,17 @@ serve(async (req) => {
       ]);
       const portalKey = String(sys?.resend_api_key ?? "").trim();
       if (portalKey) resendKey = portalKey;
-      const ownEmail = String(own?.sender_email ?? "").trim();
+      // Gleiche Reihenfolge wie im Portal (src/lib/mail-sender.ts resolveMailSender):
+      // eigener Eintrag, sonst Kontakt-E-Mail der Firma auf ihrer Domain, sonst info@<Firmen-Domain>.
+      const cleanDomain = (v: unknown) => String(v ?? "").toLowerCase().trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^(www|portal)\./, "");
+      const domains = [tenant.primary_domain, tenant.domain].map(cleanDomain).filter(Boolean);
+      const companyEmail = String(tenant.company_email ?? "").trim().toLowerCase();
+      const companyDomain = companyEmail.split("@")[1] ?? "";
+      const companyFits = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(companyEmail) && domains.some((d) => companyDomain === d || companyDomain.endsWith(`.${d}`));
+      const fallbackDomain = domains.find((d) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d));
+      const ownEmail = String(own?.sender_email ?? "").trim().toLowerCase()
+        || (companyFits ? companyEmail : "")
+        || (fallbackDomain ? `info@${fallbackDomain}` : "");
       if (ownEmail) {
         const ownName = String(own?.sender_name ?? tenant.name ?? "").replace(/["<>]/g, "").trim();
         fromHeader = ownName ? `"${ownName}" <${ownEmail}>` : ownEmail;

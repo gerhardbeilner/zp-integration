@@ -19,3 +19,9 @@
 - [x] „Portal betreten" zählt erst ab echtem Login; Versandfehler stehen mit Grund in der Bewerberliste.
 - [x] Schritte „Entscheidung" und „Lifecycle" von der Personenseite entfernt.
 - [ ] Auf dem Server ausliefern und mit einer echten Testbewerbung prüfen — wartet auf Deploy durch den Inhaber (kein Serverzugang von hier).
+- [x] Absender je Firma automatisch (eigener Eintrag → Kontakt-E-Mail der Firma → info@Domain); keine Pflicht-Eingabe mehr.
+- [x] Vertrag, Ausweis und Einführung auf Handy und Laptop geprüft und aufgeräumt (Ränder, kurzer Kopf, kein Bankdaten-Hinweis vor Abschluss).
+- [ ] Anrede im Portal vereinheitlichen (du/Sie gemischt) — wartet auf Antwort des Inhabers.
+- [ ] SMS-Anbieter anbinden — wartet auf Entscheidung des Inhabers; bis dahin Versand nur per E-Mail.
+- [ ] WhatsApp-Nummer je Firma unter Einstellungen → WhatsApp eintragen — Aufgabe des Inhabers.
+- [ ] Sicherheits- und Fehlerprüfung vor dem Deploy — vom Inhaber für den Schluss vorgesehen.

@@ -8,6 +8,7 @@ import {
   summarizeReminderAudience, unknownReminderTags, type ReminderPerson, type ReminderSummary,
 } from "./mass-reminder";
 import type { StuckStage } from "./onboarding-position";
+import { withResolvedSenders } from "./mail-sender";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data: ok } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -34,7 +35,7 @@ export interface MassReminderPreview {
 const BLOCK_TEXT: Record<string, string> = {
   keine_adresse: "keine gültige E-Mail",
   abgemeldet_oder_unzustellbar: "abgemeldet oder unzustellbar",
-  kein_absender: "Firma ohne Mail-Absender (Einstellungen → E-Mail)",
+  kein_absender: "Firma ohne Domain und ohne Mail-Absender (Einstellungen → E-Mail)",
   keine_nummer: "keine gültige Handynummer",
   sms_aus: "SMS für Firma ausgeschaltet",
   sms_abgemeldet: "SMS abbestellt (STOP)",
@@ -184,7 +185,7 @@ export const processMassReminderBatch = createServerFn({ method: "POST" })
           db.from("tenants").select("*").in("id", tenantIds),
         ])
       : [{ data: [] }, { data: [] }];
-    const senderBy = new Map<string, any>(((sendersRes.data ?? []) as any[]).map((s) => [s.tenant_id, s]));
+    const senderBy = new Map<string, any>(withResolvedSenders((sendersRes.data ?? []) as any[], (tenantsRes.data ?? []) as any[]).map((s) => [s.tenant_id, s]));
     const tenantBy = new Map<string, any>(((tenantsRes.data ?? []) as any[]).map((t) => [t.id, t]));
 
     let mails = 0, sms = 0, failed = 0, skipped = 0, sent = 0, rateLimited = false;

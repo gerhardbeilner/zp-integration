@@ -28,6 +28,7 @@ export async function loadResendConfig() {
   };
 }
 
+import { SENDER_TENANT_COLUMNS, withResolvedSenders } from "./mail-sender";
 import { renderMail, type MailButton, type MailKind, type MailSignature } from "./mail-template";
 
 /** Signatur einer Firma: eigene Felder aus lead_mail_settings, sonst Firmendaten. */
@@ -136,7 +137,13 @@ export async function runLeadMailingCycle(now = new Date(), opts: { manual?: boo
     db.from("lead_mail_settings").select("*").eq("active", true),
     db.from("lead_pool_settings").select("*").eq("id", 1).eq("active", true).maybeSingle(),
   ]);
-  const buckets: Bucket[] = [...(settings ?? []), ...(pool ? [{ ...pool, tenant_id: null }] : [])];
+  const tenantIds = (settings ?? []).map((s: any) => s.tenant_id).filter(Boolean);
+  const { data: senderTenants } = tenantIds.length
+    ? await db.from("tenants").select(SENDER_TENANT_COLUMNS).in("id", tenantIds)
+    : { data: [] };
+  // Firmen ohne eigene Adresse senden über ihre Kontakt-E-Mail bzw. info@<Domain>; keine Zeile wird hier neu erfunden.
+  const resolved = withResolvedSenders((settings ?? []) as Bucket[], senderTenants ?? []).slice(0, (settings ?? []).length);
+  const buckets: Bucket[] = [...resolved, ...(pool ? [{ ...pool, tenant_id: null }] : [])];
   const startOfDay = berlinStartOfDay(now);
   const results: any[] = [];
   let rateLimited = false;
@@ -299,9 +306,14 @@ export async function handleResendEvent(evt: any) {
       ? { data: prev.application_id ? { id: prev.application_id, tenant_id: prev.tenant_id } : null }
       : await db.from("applications").select("id, tenant_id, lead_source").or(variants.map((v) => `email.ilike.${v}`).join(","))
           .order("created_at", { ascending: false }).limit(1).maybeSingle();
-    const { data: senders } = await db.from("lead_mail_settings").select("tenant_id, sender_email");
+    // Auch Firmen ohne eigenen Eintrag: ihre automatische Adresse (Kontakt-E-Mail bzw. info@Domain) zählt mit.
+    const [{ data: senderRows }, { data: senderTenants }] = await Promise.all([
+      db.from("lead_mail_settings").select("tenant_id, sender_email"),
+      db.from("tenants").select(SENDER_TENANT_COLUMNS).is("archived_at", null),
+    ]);
+    const senders = withResolvedSenders(senderRows ?? [], senderTenants ?? []).filter((s) => s.tenant_id) as { tenant_id: string; sender_email: string | null }[];
     const toList = (Array.isArray(data.to) ? data.to : [data.to]).map(addrOf);
-    const recipientTenant = resolveTenantFromRecipient(toList, senders ?? []);
+    const recipientTenant = resolveTenantFromRecipient(toList, senders);
     // The provider index is partial (WHERE provider_id IS NOT NULL).
     // PostgREST ON CONFLICT without that predicate cannot infer it (42P10).
     const attachments = providerId ? await storeInboundAttachments(db, providerId) : [];

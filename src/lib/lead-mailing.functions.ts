@@ -1,4 +1,5 @@
 import { latestMailFailures } from "@/lib/mail-status";
+import { resolveMailSender, SENDER_TENANT_COLUMNS } from "@/lib/mail-sender";
 import { berlinStartOfDay, mailAddressVariants, matchMailsToPeople, type MailPerson } from "@/lib/lead-mailing";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -478,7 +479,7 @@ export const getMailComposeContext = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
     const [{ data: tenants }, { data: settings }, { data: ss }] = await Promise.all([
-      db.from("tenants").select("id, name").is("archived_at", null).order("name"),
+      db.from("tenants").select(SENDER_TENANT_COLUMNS).is("archived_at", null).order("name"),
       db.from("lead_mail_settings").select("tenant_id, sender_email, sender_name"),
       db.from("system_settings").select("resend_api_key").eq("id", 1).maybeSingle(),
     ]);
@@ -494,8 +495,8 @@ export const getMailComposeContext = createServerFn({ method: "POST" })
       if (p) recipient = { type: "employee", profile_id: p.id, application_id: null, name: p.full_name, tenant_id: p.tenant_id, email: await profileEmail(db, p) };
     }
     const senders = (tenants ?? []).map((t: any) => {
-      const s = (settings ?? []).find((x: any) => x.tenant_id === t.id);
-      return { tenant_id: t.id, name: t.name, sender_email: s?.sender_email ?? null, sender_name: s?.sender_name ?? null };
+      const s = resolveMailSender((settings ?? []).find((x: any) => x.tenant_id === t.id), t);
+      return { tenant_id: t.id, name: t.name, sender_email: s?.email ?? null, sender_name: s?.name ?? null };
     });
     return { senders, recipient, hasResendKey };
   });
@@ -562,8 +563,9 @@ export const sendPortalMail = createServerFn({ method: "POST" })
       await db.from("applications").update({ lead_mail_status: "replied", lead_mail_error: null })
         .ilike("email", email).in("lead_mail_status", ["unsubscribed", "bounced"]);
     }
-    const { data: s } = await db.from("lead_mail_settings").select("sender_email, sender_name").eq("tenant_id", data.tenantId).maybeSingle();
-    if (!s?.sender_email) throw new Error("Für diese Firma ist keine Absender-Adresse hinterlegt (Einstellungen → E-Mail).");
+    const { loadTenantSender } = await import("./mail-sender.server");
+    const s = await loadTenantSender(db, data.tenantId);
+    if (!s) throw new Error("Für diese Firma ist weder eine Domain noch eine Absender-Adresse hinterlegt (Einstellungen → E-Mail).");
     const { apiKey } = await loadResendConfig();
     if (!apiKey) throw new Error("Resend-Schlüssel fehlt (Einstellungen → E-Mail).");
     const files = data.attachments.map((a) => ({ ...a, bytes: Uint8Array.from(atob(a.data), (c) => c.charCodeAt(0)) }));
@@ -572,9 +574,9 @@ export const sendPortalMail = createServerFn({ method: "POST" })
     const stored: Awaited<ReturnType<typeof storeAttachment>>[] = [];
     for (const f of files) stored.push(await storeAttachment(db, `out/${data.tenantId}`, f.name, f.type, f.bytes));
     const { sent, failed } = await sendPortalMailIndividually(db, {
-      recipients: targets, tenantId: data.tenantId, senderEmail: s.sender_email, senderName: s.sender_name ?? null,
+      recipients: targets, tenantId: data.tenantId, senderEmail: s.email, senderName: s.name,
       apiKey, subject: data.subject, text: data.text,
-      signature: await loadSignature(data.tenantId, s.sender_email),
+      signature: await loadSignature(data.tenantId, s.email),
       attachments: files.map((f) => ({ filename: f.name, content: f.data })),
       stored, personalize: targets.length > 1,
     });

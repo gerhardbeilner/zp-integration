@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { OnboardingStepHeader } from "@/components/OnboardingStepHeader";
+import { OnboardingStepHeader, OnboardingStepHelp } from "@/components/OnboardingStepHeader";
 
 export const Route = createFileRoute("/_employee/verification")({
   component: VerificationPage,
@@ -241,7 +241,7 @@ function VerificationPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
-        <div className="container flex items-center justify-between py-4">
+        <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 py-4">
           <div className="flex items-center gap-3">
             <div>
               <h1 className="text-xl font-heading font-bold">Personalausweis hochladen</h1>
@@ -252,11 +252,11 @@ function VerificationPage() {
               </p>
             </div>
           </div>
-          <Badge className={statusConfig.color}>{statusConfig.label}</Badge>
+          <Badge className={`${statusConfig.color} shrink-0`}>{statusConfig.label}</Badge>
         </div>
       </header>
 
-      <main className="container py-8 max-w-3xl space-y-6">
+      <main className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <OnboardingStepHeader step={2} reassurance="Wozu der Ausweis? Als Arbeitgeber sind wir gesetzlich verpflichtet, Ihre Identität zu prüfen. Ihre Daten sind verschlüsselt und werden nicht weitergegeben." />
         {/* Status banners */}
         {kycStatus === "abgelehnt" && kyc?.rejection_reason && (
@@ -500,6 +500,7 @@ function VerificationPage() {
           </Card>
         )}
 
+        <OnboardingStepHelp />
         {!isVerified && (
           <SupportCTA topic="Identitätsprüfung" hint="Probleme beim Upload? Wir helfen in 5 Minuten weiter." />
         )}

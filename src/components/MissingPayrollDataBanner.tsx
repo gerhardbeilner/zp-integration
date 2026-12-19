@@ -4,6 +4,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { CreditCard, X } from "lucide-react";
 
+const ONBOARDING_PATHS = ["/contract", "/verification", "/onboarding", "/complete-profile"];
+
 /**
  * Zeigt einen dezenten Banner im Mitarbeiter-Portal, wenn IBAN / Steuer-Nr.
  * oder Sozialversicherungsnummer noch nicht hinterlegt sind. Diese Felder
@@ -40,6 +42,8 @@ export function MissingPayrollDataBanner() {
   if (
     dismissed ||
     missing.length === 0 ||
+    // Während Vertrag, Ausweis und Einführung lenkt der Hinweis vom eigentlichen Schritt ab.
+    ONBOARDING_PATHS.some((p) => location.pathname.startsWith(p)) ||
     location.pathname.startsWith("/settings") ||
     location.pathname.startsWith("/personal-data")
   ) {

@@ -7,7 +7,7 @@ import { fixEmailTypos, normalizeMailAddress } from "./lead-mailing";
 import { normalizePhone } from "./portal-reminders";
 import { portalBaseFromTenantRow } from "./portal-notify.server";
 import { fetchAll } from "./fetch-all";
-import { hasMailSender } from "./mail-sender";
+import { hasMailSender, withResolvedSenders } from "./mail-sender";
 
 const EMAIL_RE = /^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i;
 /** Wer in dieser Zeit schon über die Zentrale angeschrieben wurde, wird nicht erneut angeschrieben. */
@@ -75,7 +75,7 @@ export async function loadReminderPeople(
   // Team-Konten (Admin & Co.) sind nie Empfänger.
   const staff = new Set(roles.map((r) => String(r.user_id)));
   const tenantBy = new Map<string, any>(((tenantsRes.data ?? []) as any[]).map((t) => [String(t.id), t]));
-  const senderTenants = new Set(((sendersRes.data ?? []) as any[]).filter((s) => s.tenant_id && hasMailSender(s)).map((s) => String(s.tenant_id)));
+  const senderTenants = new Set(withResolvedSenders((sendersRes.data ?? []) as any[], (tenantsRes.data ?? []) as any[]).filter((s) => s.tenant_id && hasMailSender(s)).map((s) => String(s.tenant_id)));
   const blockedMails = new Set(((msgsRes.data ?? []) as any[]).map((m) => normalizeMailAddress(m.peer_email)).filter(Boolean));
   const optedOut = new Set(((optoutRes.data ?? []) as any[]).map((o) => String(o.phone)));
   const recent = new Set(((recentRes.data ?? []) as any[]).map((r) => String(r.profile_id)));

@@ -13,7 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { OnboardingStepHeader } from "@/components/OnboardingStepHeader";
+import { OnboardingStepHeader, OnboardingStepHelp } from "@/components/OnboardingStepHeader";
 import { OnboardingTrustBox } from "@/components/OnboardingTrustBox";
 import { ArrowLeft, CheckCircle2, Loader2, Download, Briefcase } from "lucide-react";
 import StepContract from "@/components/register/StepContract";
@@ -72,7 +72,7 @@ function StartDateStep({ userId, onSaved, onBack }: { userId: string; onSaved: (
   };
 
   return (
-    <div className="p-6 lg:p-8 max-w-2xl mx-auto space-y-4">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-2xl mx-auto space-y-4">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="h-4 w-4" /></Button>
         <h1 className="text-xl font-heading font-bold">Startdatum wählen</h1>
@@ -339,7 +339,7 @@ function ContractPage() {
 
   if (contract && !overrideNewer) {
     return (
-      <div className="p-6 lg:p-8 max-w-2xl mx-auto space-y-6">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-2xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" onClick={() => navigate("/dashboard")}><ArrowLeft className="h-4 w-4" /></Button>
@@ -364,7 +364,7 @@ function ContractPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-muted/30 p-5 max-h-96 overflow-y-auto text-xs text-foreground/80 leading-relaxed whitespace-pre-wrap font-mono">
+            <div className="rounded-xl border border-border bg-muted/30 p-5 max-h-96 overflow-y-auto text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
               {resolveContractPlaceholders(contract.generated_content, {
                 firstName: (profile?.full_name ?? "").split(" ")[0],
                 lastName: (profile?.full_name ?? "").split(" ").slice(1).join(" "),
@@ -464,7 +464,7 @@ function ContractPage() {
         setProfile({ ...profile, employment_type: type });
       };
       return (
-        <div className="p-6 lg:p-8 max-w-2xl mx-auto space-y-4">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-2xl mx-auto space-y-4">
           <OnboardingStepHeader step={1} reassurance="Ihr Vertrag ist fair geregelt und kann jederzeit fristgerecht gekündigt werden." />
           <h1 className="text-xl font-heading font-bold">Beschäftigungsart wählen</h1>
           <Card>
@@ -517,7 +517,7 @@ function ContractPage() {
     const overrideHoursStr = override?.weekly_hours != null ? String(override.weekly_hours) : undefined;
 
     return (
-      <div className="p-6 lg:p-8 max-w-2xl mx-auto space-y-4">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-2xl mx-auto space-y-4">
         <OnboardingStepHeader step={1} reassurance="Ihr Vertrag ist fair geregelt und kann jederzeit fristgerecht gekündigt werden." />
         <h1 className="text-xl font-heading font-bold">Arbeitsvertrag unterschreiben</h1>
         <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-border bg-muted/30 p-3.5 text-xs">
@@ -573,6 +573,7 @@ function ContractPage() {
         </Card>
           );
         })()}
+        <OnboardingStepHelp />
         <OnboardingTrustBox focus="contract" />
         <SupportCTA topic="Arbeitsvertrag" hint="Etwas am Vertrag unklar? Schreib uns kurz — wir antworten meist innerhalb weniger Minuten." />
         <StepSuccessModal
@@ -591,7 +592,7 @@ function ContractPage() {
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-2xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-2xl mx-auto">
       <Card>
         <CardContent className="pt-8 pb-8 text-center space-y-4">
           <CheckCircle2 className="h-10 w-10 text-accent mx-auto" />
@@ -664,7 +665,7 @@ function OverrideSigning({
   };
 
   return (
-    <div className="p-6 lg:p-8 max-w-3xl mx-auto space-y-4">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto space-y-4">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="sm" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" />
@@ -699,7 +700,7 @@ function OverrideSigning({
           )}
 
           {override.html_body && (
-            <div className="max-h-[500px] overflow-y-auto border rounded-lg p-5 bg-muted/20 text-sm leading-relaxed whitespace-pre-wrap font-mono">
+            <div className="max-h-[500px] overflow-y-auto border rounded-lg p-5 bg-muted/20 text-sm leading-relaxed whitespace-pre-wrap">
               {resolved}
             </div>
           )}

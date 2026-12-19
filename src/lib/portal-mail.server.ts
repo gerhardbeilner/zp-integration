@@ -1,4 +1,3 @@
-import { hasMailSender } from "./mail-sender";
 import { portalMailKey, redactPassword } from "./portal-mail";
 
 export type PortalMailResult = { ok: boolean; reason?: string };
@@ -40,10 +39,10 @@ export async function sendPortalMail(input: {
       }
     };
     const { loadResendConfig, loadSignature, sendViaResend, fromHeader } = await import("./lead-mailing.server");
-    const { data: sender } = await db.from("lead_mail_settings")
-      .select("sender_email, sender_name").eq("tenant_id", input.tenantId).maybeSingle();
-    if (!hasMailSender(sender)) { await logFailure("no_sender"); return { ok: false, reason: "no_sender" }; }
-    const senderEmail = String(sender.sender_email).trim();
+    const { loadTenantSender } = await import("./mail-sender.server");
+    const sender = await loadTenantSender(db, input.tenantId);
+    if (!sender) { await logFailure("no_sender"); return { ok: false, reason: "no_sender" }; }
+    const senderEmail = sender.email;
     const { apiKey } = await loadResendConfig();
     if (!apiKey) { await logFailure("no_resend_key"); return { ok: false, reason: "no_resend_key" }; }
 
@@ -51,7 +50,7 @@ export async function sendPortalMail(input: {
     let providerId = "";
     try {
       const r = await sendViaResend({
-        apiKey, from: fromHeader(sender.sender_name ?? null, senderEmail), to,
+        apiKey, from: fromHeader(sender.name, senderEmail), to,
         subject: input.subject, text: input.intro, replyTo: senderEmail, kind: "employee",
         headline: input.headline, button: { label: input.buttonLabel, url: input.link },
         signature: await loadSignature(input.tenantId, senderEmail),

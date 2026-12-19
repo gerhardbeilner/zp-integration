@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { evaluateContractReadiness, isNewCompanyForContractWarnings, isProfileCompleteForContract, type ContractReadinessResult } from "./onboarding-checks";
 import { buildActiveTenantIds, dropTenantsWithOnlyArchivedLandings, filterActiveLandings, isProfileForActiveTenant } from "./admin-todo-filter";
-import { hasMailSender } from "./mail-sender";
+import { hasMailSender, withResolvedSenders } from "./mail-sender";
 
 export interface AdminTodoItem {
   id: string;
@@ -43,7 +43,7 @@ export const getAdminTodos = createServerFn({ method: "GET" })
       db
         .from("tenants")
         .select(
-          "id, name, archived_at, created_at, company_email, logo_url, company_address, company_city, company_ceo_name, company_signature_url, company_register_court, company_register_number, company_phone, team_leader_name, team_leader_avatar_url, allowed_employment_types",
+          "id, name, domain, primary_domain, archived_at, created_at, company_email, logo_url, company_address, company_city, company_ceo_name, company_signature_url, company_register_court, company_register_number, company_phone, team_leader_name, team_leader_avatar_url, allowed_employment_types",
         )
         .order("name"),
       db.from("contract_templates").select("id, tenant_id, employment_type, updated_at"),
@@ -76,7 +76,7 @@ export const getAdminTodos = createServerFn({ method: "GET" })
 
     const tenantById = new Map<string, any>(tenants.map((t) => [t.id, t]));
     const contractByUser = new Map<string, any>(contracts.map((c) => [c.user_id, c]));
-    const mailByTenant = new Map<string, any>(mailSettings.map((m) => [m.tenant_id, m]));
+    const mailByTenant = new Map<string, any>(withResolvedSenders(mailSettings, allTenants).map((m) => [m.tenant_id, m]));
     const items: AdminTodoItem[] = [];
 
     // 1) Firmen-Prüfungen
@@ -161,8 +161,8 @@ export const getAdminTodos = createServerFn({ method: "GET" })
           id: `tenant-sender-${t.id}`,
           scope: "tenant",
           severity: "warn",
-          title: `${t.name}: Kein eigener E-Mail-Absender hinterlegt`,
-          detail: "Ohne Absender kann diese Firma keine Mails und Erinnerungen versenden.",
+          title: `${t.name}: Kein E-Mail-Absender möglich`,
+          detail: "Für diese Firma ist weder eine Domain noch eine Absender-Adresse hinterlegt – sie kann keine Mails versenden.",
           href: "/admin/settings?section=mail",
           tenantId: t.id,
           tenantName: t.name,

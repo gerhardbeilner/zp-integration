@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { senderMatchesDomains } from "./mail-sender";
+import { resolveMailSender, senderMatchesDomains } from "./mail-sender";
 
 async function requireAdmin(ctx: { supabase: any; userId: string }) {
   const { data, error } = await ctx.supabase
@@ -21,7 +21,7 @@ export const loadMailSettings = createServerFn({ method: "GET" })
     const db = supabaseAdmin as any;
     const [sys, tenants, senders] = await Promise.all([
       db.from("system_settings").select("resend_api_key, resend_webhook_secret").eq("id", 1).maybeSingle(),
-      db.from("tenants").select("id, name, domain, primary_domain").is("archived_at", null).order("name"),
+      db.from("tenants").select("id, name, domain, primary_domain, company_email").is("archived_at", null).order("name"),
       db.from("lead_mail_settings").select("tenant_id, sender_email, sender_name"),
     ]);
     if (sys.error) throw new Error("Der Mail-Zugang konnte nicht geladen werden.");
@@ -31,13 +31,21 @@ export const loadMailSettings = createServerFn({ method: "GET" })
     return {
       resendKeyMasked: mask(sys.data?.resend_api_key) ?? (process.env["RESEND_API_KEY"] ? "auf dem Server hinterlegt" : null),
       webhookSecretMasked: mask(sys.data?.resend_webhook_secret) ?? (process.env["RESEND_WEBHOOK_SECRET"] ? "auf dem Server hinterlegt" : null),
-      companies: ((tenants.data ?? []) as any[]).map((t) => ({
-        tenant_id: String(t.id),
-        name: String(t.name ?? ""),
-        domain: String(t.primary_domain ?? t.domain ?? ""),
-        sender_email: (senderBy.get(String(t.id))?.sender_email as string | null) ?? null,
-        sender_name: (senderBy.get(String(t.id))?.sender_name as string | null) ?? null,
-      })),
+      companies: ((tenants.data ?? []) as any[]).map((t) => {
+        const own = senderBy.get(String(t.id));
+        // Womit die Firma tatsächlich sendet – auch ohne eigenen Eintrag.
+        const active = resolveMailSender(own, t);
+        return {
+          tenant_id: String(t.id),
+          name: String(t.name ?? ""),
+          domain: String(t.primary_domain ?? t.domain ?? ""),
+          sender_email: (own?.sender_email as string | null) ?? null,
+          sender_name: (own?.sender_name as string | null) ?? null,
+          active_email: active?.email ?? null,
+          active_name: active?.name ?? null,
+          active_source: active?.source ?? null,
+        };
+      }),
     };
   });
 
