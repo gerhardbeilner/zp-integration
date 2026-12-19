@@ -498,6 +498,7 @@ function ContractPage() {
               </div>
             </CardContent>
           </Card>
+          <OnboardingStepHelp />
         </div>
       );
     }
