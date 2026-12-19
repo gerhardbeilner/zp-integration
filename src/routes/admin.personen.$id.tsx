@@ -25,7 +25,6 @@ import {
 } from "lucide-react";
 import { TableSkeleton } from "@/components/SkeletonLoaders";
 import { NewPasswordCard } from "@/components/admin/NewPasswordCard";
-import { StageHistoryCard } from "@/components/StageHistoryCard";
 import { AppointmentHistory } from "@/components/AppointmentHistory";
 
 export const Route = createFileRoute("/admin/personen/$id")({
@@ -434,23 +433,12 @@ function PersonDetailPage() {
     ) : null,
   });
 
-  // 4) Entscheidung / Einladung
-  const invited = app?.status === "akzeptiert" || rec === "invite";
-  const rejected = app?.status === "abgelehnt" || rec === "reject";
-  steps.push({
-    key: "decision",
-    icon: Mail,
-    title: invited ? "Einladung gesendet" : rejected ? "Abgelehnt" : "Entscheidung",
-    status: invited ? "done" : rejected ? "failed" : interviewDone ? "current" : "pending",
-    meta: invited || rejected ? "Automatisch durch KI" : "—",
-  });
-
   // 5) Registriert
   steps.push({
     key: "registered",
     icon: UserCheck,
     title: "Im Portal registriert",
-    status: prof ? "done" : invited ? "current" : "pending",
+    status: prof ? "done" : "current",
     meta: prof?.created_at ? fmt(prof.created_at) : "—",
   });
 
@@ -522,9 +510,6 @@ function PersonDetailPage() {
       {(prof?.id || app?.id) && <ComposeMailDialog open={mailOpen} onOpenChange={setMailOpen} profileId={prof?.id} applicationId={prof?.id ? undefined : app?.id} onSent={() => setMailReload((n) => n + 1)} />}
       {prof?.user_id && <NewPasswordCard userId={prof.user_id} name={name} />}
       <PersonMailsCard applicationId={app?.id} profileId={prof?.id} reload={mailReload} />
-      {app?.id && (
-        <StageHistoryCard applicationId={app.id} canTakeover={onboardingDone} />
-      )}
 
       {prof && (
         <Card>

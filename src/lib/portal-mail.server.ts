@@ -20,16 +20,32 @@ export async function sendPortalMail(input: {
   buttonLabel: string;
   requestId: string;
 }): Promise<PortalMailResult> {
+  // Jeder Fehlschlag landet im Mail-Protokoll, damit der Admin den Grund sieht statt nur „keine Mail".
+  let logFailure = async (_reason: string, _detail?: string) => {};
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
+    logFailure = async (reason, detail) => {
+      try {
+        const { error } = await db.from("email_send_log").insert({
+          message_id: `portal-mail:${input.requestId}:${Date.now()}`,
+          tenant_id: input.tenantId, template_name: "portal_mail",
+          recipient_email: input.to.trim().toLowerCase(), status: "failed",
+          error_message: (detail ? `${reason}: ${detail}` : reason).slice(0, 1000),
+          metadata: { source: "portal_mail", request_id: input.requestId, application_id: input.applicationId ?? null, subject: input.subject },
+        });
+        if (error) console.warn("[portal-mail] failure_log_failed", input.requestId, error.message);
+      } catch (e) {
+        console.warn("[portal-mail] failure_log_failed", input.requestId, e instanceof Error ? e.message : String(e));
+      }
+    };
     const { loadResendConfig, loadSignature, sendViaResend, fromHeader } = await import("./lead-mailing.server");
     const { data: sender } = await db.from("lead_mail_settings")
       .select("sender_email, sender_name").eq("tenant_id", input.tenantId).maybeSingle();
-    if (!hasMailSender(sender)) return { ok: false, reason: "no_sender" };
+    if (!hasMailSender(sender)) { await logFailure("no_sender"); return { ok: false, reason: "no_sender" }; }
     const senderEmail = String(sender.sender_email).trim();
     const { apiKey } = await loadResendConfig();
-    if (!apiKey) return { ok: false, reason: "no_resend_key" };
+    if (!apiKey) { await logFailure("no_resend_key"); return { ok: false, reason: "no_resend_key" }; }
 
     const to = input.to.trim().toLowerCase();
     let providerId = "";
@@ -43,7 +59,9 @@ export async function sendPortalMail(input: {
       });
       providerId = r.id;
     } catch (e) {
-      console.warn("[portal-mail] send_failed", input.requestId, e instanceof Error ? e.message : String(e));
+      const detail = e instanceof Error ? e.message : String(e);
+      console.warn("[portal-mail] send_failed", input.requestId, detail);
+      await logFailure("send_failed", detail);
       return { ok: false, reason: "send_failed" };
     }
 
@@ -66,7 +84,9 @@ export async function sendPortalMail(input: {
     }
     return { ok: true };
   } catch (e) {
-    console.warn("[portal-mail] failed", input.requestId, e instanceof Error ? e.message : String(e));
+    const detail = e instanceof Error ? e.message : String(e);
+    console.warn("[portal-mail] failed", input.requestId, detail);
+    await logFailure("send_failed", detail);
     return { ok: false, reason: "send_failed" };
   }
 }

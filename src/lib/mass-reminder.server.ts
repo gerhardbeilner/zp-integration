@@ -1,3 +1,4 @@
+import { portalEnteredAt } from "./applicant-funnel";
 // Massen-Reminder-Zentrale: lädt, wer gerade an welcher Stelle hängt, und über welchen Kanal
 // die Person erreichbar ist. Dieselbe Funktion liefert Vorschau, Start und die Prüfung direkt vor dem Versand.
 import { isStuckStage, onboardingPosition, type StuckStage } from "./onboarding-position";
@@ -100,7 +101,7 @@ export async function loadReminderPeople(
     const pos = onboardingPosition({
       hasAccount: true,
       profileStatus: p.status ?? null,
-      lastSeenAt: p.last_seen_at ?? null,
+      lastSeenAt: portalEnteredAt(p.created_at, p.last_seen_at),
       contractSigned: !!p.contract_signed_at,
       kycStatus: kycBy.get(p.user_id)?.status ?? null,
       hasAssignment: hasAssignment.has(p.user_id),

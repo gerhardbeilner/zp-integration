@@ -23,3 +23,14 @@ export function funnelStage(i: FunnelInput): FunnelStage {
   if (!i.contractSigned || !kycSubmitted(i.kycStatus)) return "onboarding_offen";
   return "bereit";
 }
+
+/**
+ * Erster echter Portal-Besuch. Die Spalte last_seen_at wird beim Anlegen des Kontos automatisch
+ * mit dem Anlage-Zeitpunkt befüllt – das ist kein Login. Erst ein späterer Zeitstempel zählt.
+ */
+export function portalEnteredAt(profileCreatedAt: string | null | undefined, lastSeenAt: string | null | undefined): string | null {
+  if (!lastSeenAt) return null;
+  if (!profileCreatedAt) return lastSeenAt;
+  const diff = Math.abs(new Date(lastSeenAt).getTime() - new Date(profileCreatedAt).getTime());
+  return diff < 2000 ? null : lastSeenAt;
+}

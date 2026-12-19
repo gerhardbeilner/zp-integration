@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { hasUsablePhone, normalizeApplicationPayload, publicPortalAccess, shouldCreatePortalAccount } from "@/lib/landing-application";
+import { hasUsablePhone, isTestFlag, normalizeApplicationPayload, publicPortalAccess, shouldCreatePortalAccount } from "@/lib/landing-application";
+import { portalAccessSms } from "@/lib/portal-reminders";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -24,7 +25,7 @@ const Schema = z.object({
   source_slug: z.string().trim().max(120).optional().nullable(),
   source_landing_id: z.string().uuid().optional().nullable(),
   target_landing_id: z.string().uuid().optional().nullable(),
-  is_test: z.coerce.boolean().optional().default(false),
+  is_test: z.preprocess(isTestFlag, z.boolean()),
 });
 
 function json(body: unknown, status = 200) {
@@ -912,6 +913,7 @@ export const Route = createFileRoute("/api/public/applications")({
           const company = String(msgTenant?.name ?? "Ihr Team");
           const { sendCompanySms } = await import("@/lib/sms.server");
           if (portal_access) {
+            let mailSent = false;
             try {
               const { sendPortalMail } = await import("@/lib/portal-mail.server");
               const mailRes = await sendPortalMail({
@@ -923,14 +925,16 @@ export const Route = createFileRoute("/api/public/applications")({
                 buttonLabel: "Jetzt einloggen",
                 requestId: `portal-access-${appId}`,
               });
+              mailSent = mailRes.ok;
               email_status = mailRes.ok
                 ? { attempted: true, status: "sent", template: "portal_access" }
                 : { attempted: true, status: "failed", template: "portal_access", reason: mailRes.reason };
-              await logMailResult("application_received", mailRes.ok ? "sent" : "failed", mailRes.reason);
+              // Fehlschläge protokolliert sendPortalMail selbst (mit genauem Grund für die Admin-Anzeige).
+              if (mailRes.ok) await logMailResult("application_received", "sent");
             } catch (e) { console.warn("[applications] portal_access_mail_failed", e); }
             await sendCompanySms(supabaseAdmin, {
               tenantId: resolvedTenantId, applicationId: appId, phone: d.phone, kind: "portal_access",
-              text: `${company}: Danke für Ihre Bewerbung! Ihr Zugang: ${portal_access.login_url} E-Mail: ${portal_access.email} Passwort: ${portal_access.password} Bitte Passwort nach dem Login ändern.`,
+              text: portalAccessSms({ company, loginUrl: portal_access.login_url, email: portal_access.email, password: portal_access.password, mailSent }),
             }).catch((e: unknown) => console.warn("[applications] sms failed", e));
           } else {
             await sendCompanySms(supabaseAdmin, {

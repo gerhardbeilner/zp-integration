@@ -9,13 +9,21 @@ const CLS = {
   bounced: "bg-destructive/15 text-destructive",
 } as const;
 
-type Msg = MailTrack & { created_at?: string; subject?: string | null };
+type Msg = MailTrack & { created_at?: string; subject?: string | null; failed_reason?: string | null };
 
 export function MailStatusBadge({ msg }: { msg?: Msg | null }) {
   if (!msg) {
     return (
       <Badge variant="outline" className="text-[10px] border-transparent text-muted-foreground/70" title="Über das Portal wurde noch keine E-Mail gesendet.">
         ✉ keine Mail
+      </Badge>
+    );
+  }
+  if (msg.failed_reason) {
+    const when = msg.created_at ? new Date(msg.created_at).toLocaleString("de-DE") : "";
+    return (
+      <Badge variant="outline" className="text-[10px] border-transparent bg-destructive/15 text-destructive" title={[msg.failed_reason, when ? `Versuch: ${when}` : null].filter(Boolean).join("\n")}>
+        ✉ Versand fehlgeschlagen
       </Badge>
     );
   }

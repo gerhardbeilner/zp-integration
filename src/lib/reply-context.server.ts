@@ -1,3 +1,4 @@
+import { portalEnteredAt } from "./applicant-funnel";
 // Lädt vor jeder KI-Antwort den aktuellen Stand der Person (Bewerbungsweg) und das Firmen-Wissen.
 // Genutzt von Chat- und Postfach-Vorschlägen, damit beide denselben Kontext sehen.
 import { onboardingPosition, type OnboardingPosition } from "./onboarding-position";
@@ -26,7 +27,7 @@ const rows = (res: { data?: unknown } | null | undefined): any[] => (Array.isArr
 
 export async function loadReplyContext(db: any, q: ReplyContextQuery): Promise<ReplyContext> {
   const safe = async <T,>(p: PromiseLike<T>): Promise<T | null> => { try { return await p; } catch { return null; } };
-  const profileCols = "id, user_id, full_name, status, onboarding_status, last_seen_at, contract_signed_at, employment_type, employment_start_date, tenant_id, application_id";
+  const profileCols = "id, user_id, full_name, status, onboarding_status, created_at, last_seen_at, contract_signed_at, employment_type, employment_start_date, tenant_id, application_id";
   const appCols = "id, user_id, first_name, last_name, full_name, email, status, tenant_id, created_at";
 
   let profile: any = null;
@@ -63,7 +64,7 @@ export async function loadReplyContext(db: any, q: ReplyContextQuery): Promise<R
     ? onboardingPosition({
         hasAccount: true,
         profileStatus: profile.status ?? null,
-        lastSeenAt: profile.last_seen_at ?? null,
+        lastSeenAt: portalEnteredAt(profile.created_at, profile.last_seen_at),
         contractSigned: !!profile.contract_signed_at,
         kycStatus: rows(kycRes as any)[0]?.status ?? null,
         hasAssignment: assignments.length > 0,

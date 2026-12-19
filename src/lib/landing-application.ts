@@ -58,3 +58,11 @@ export function shouldCreatePortalAccount(input: { isNew: boolean; existingUserI
   if (input.isTest || !input.hasTenant) return false;
   return input.isNew || !input.existingUserId;
 }
+
+/**
+ * Testbewerbung nur bei ausdrücklichem "ja" (true, "true", "1"). Alles andere – auch der Text "false" –
+ * ist eine echte Bewerbung, damit kein echter Bewerber versehentlich ohne Mail/SMS bleibt.
+ */
+export function isTestFlag(value: unknown): boolean {
+  return value === true || value === 1 || value === "true" || value === "1";
+}

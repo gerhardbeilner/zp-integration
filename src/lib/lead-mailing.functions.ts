@@ -1,3 +1,4 @@
+import { latestMailFailures } from "@/lib/mail-status";
 import { berlinStartOfDay, mailAddressVariants, matchMailsToPeople, type MailPerson } from "@/lib/lead-mailing";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -658,7 +659,17 @@ export const getMailStatuses = createServerFn({ method: "POST" })
       const { data: r, error } = await db.from("lead_messages").select(cols).eq("direction", "out").in("peer_email", c).order("created_at", { ascending: false }).limit(2000);
       if (error) throw new Error(error.message); add(r);
     }
-    const { latest, byPerson } = matchMailsToPeople(rows, people);
+    const { latest: latestSent, byPerson } = matchMailsToPeople(rows, people);
+    // Fehlgeschlagene automatische Mails (z. B. Zugangsdaten) sichtbar machen – das Protokoll ist optional.
+    const failures: Array<{ recipient_email: string; error_message: string | null; created_at: string }> = [];
+    try {
+      for (const c of chunks(allEmails)) {
+        const { data: f } = await db.from("email_send_log").select("recipient_email, error_message, created_at")
+          .eq("status", "failed").in("recipient_email", c).order("created_at", { ascending: false }).limit(1000);
+        failures.push(...(f ?? []));
+      }
+    } catch (e) { console.warn("[mail-status] failure_lookup_failed", e instanceof Error ? e.message : String(e)); }
+    const latest: Record<string, any> = { ...latestSent, ...latestMailFailures(people, latestSent, failures) };
     const seen = new Set<string>();
     const all = data.full ? Object.values(byPerson).flat().filter((m: any) => !seen.has(m.id) && seen.add(m.id)).sort((a: any, b: any) => b.created_at.localeCompare(a.created_at)) : [];
     return { latest, all };

@@ -44,7 +44,11 @@ export async function createPortalAccountForApplication(supabaseAdmin: any, inpu
     status: "registriert",
     onboarding_status: INITIAL_ONBOARDING_STATUS,
   };
-  const { error: upErr } = await supabaseAdmin.from("profiles").upsert(profile, { onConflict: "user_id" });
+  // last_seen_at leer lassen: "Portal betreten" zählt erst ab dem ersten echten Login.
+  let { error: upErr } = await supabaseAdmin.from("profiles").upsert({ ...profile, last_seen_at: null }, { onConflict: "user_id" });
+  if (upErr && /last_seen_at/.test(String(upErr.message))) {
+    ({ error: upErr } = await supabaseAdmin.from("profiles").upsert(profile, { onConflict: "user_id" }));
+  }
   if (upErr) {
     await supabaseAdmin.auth.admin.deleteUser(uid).catch(() => {});
     return { access: null, userId: null, reason: `profile: ${upErr.message}` };

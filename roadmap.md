@@ -12,3 +12,10 @@
 - [ ] Bestehende Anmeldung, geschützte Daten und Dateien live prüfen — wartet auf autorisierten Kontozugang.
 - [ ] Privilegierte Funktionen und externe Dienste prüfen — wartet auf Service-Schlüssel (sichere Eingabe abgelehnt) und Testfreigabe.
 - [ ] Zwei eigenständige Server-Testgruppen ausführen — wartet auf kompatible Chromium-/PostgreSQL-Laufzeit des Serverprogramms; bestehende Tests bleiben erhalten.
+
+# Bewerber-Ablauf (SMS/E-Mail)
+
+- [x] Erinnerungen verschlankt: 24 h Mail + SMS, 72 h nur Mail; keine Erinnerungen an freigeschaltete Mitarbeiter.
+- [x] „Portal betreten" zählt erst ab echtem Login; Versandfehler stehen mit Grund in der Bewerberliste.
+- [x] Schritte „Entscheidung" und „Lifecycle" von der Personenseite entfernt.
+- [ ] Auf dem Server ausliefern und mit einer echten Testbewerbung prüfen — wartet auf Deploy durch den Inhaber (kein Serverzugang von hier).

@@ -50,7 +50,5 @@ export async function notifyActivated(userId: string) {
     tenantId: ctx.profile.tenant_id, userId, phone: ctx.profile.phone, kind: "activated",
     text: `${ctx.company}: Willkommen im Team! Sie sind freigeschaltet. Ihr erster Auftrag: ${link}`,
   });
-  // Ab jetzt zählt die "kein Auftrag gebucht"-Erinnerung ab der Freischaltung.
-  await sb.from("portal_reminder_log").upsert({ user_id: userId, kind: "activated_at", sent_at: new Date().toISOString() }, { onConflict: "user_id,kind" });
   return { ok: true, mail: mail.ok, sms: sms.status, startTask };
 }

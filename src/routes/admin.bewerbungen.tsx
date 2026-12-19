@@ -26,6 +26,7 @@ import { archiveOldApplications, resetApplicants } from "@/lib/admin-maintenance
 import { useServerFn } from "@tanstack/react-start";
 import { MailStatusBadge } from "@/components/mail/MailStatusBadge";
 import { getMailStatuses } from "@/lib/lead-mailing.functions";
+import { portalEnteredAt } from "@/lib/applicant-funnel";
 import { ComposeMailDialog } from "@/components/mail/ComposeMailDialog";
 import { toast } from "sonner";
 import {
@@ -332,7 +333,7 @@ function AdminBewerbungenPage() {
       const stage = funnelStage({
         hasProfile: !!p,
         profileStatus: p?.status ?? null,
-        lastSeenAt: p?.last_seen_at ?? null,
+        lastSeenAt: portalEnteredAt(p?.created_at, p?.last_seen_at),
         contractSigned: !!p?.contract_signed_at,
         kycStatus: (p?.user_id && kycByUid.get(p.user_id)) || null,
         applicationRejected: a.status === "abgelehnt",
@@ -358,7 +359,7 @@ function AdminBewerbungenPage() {
         createdAt: a.created_at,
         hasProfile: !!prof,
         hasLegacyHistory: Boolean(a.scheduled_at || a.interview_started_at || a.interview_completed_at || a.interview_recommendation || bk),
-        lastSeenAt: p?.last_seen_at ?? null,
+        lastSeenAt: portalEnteredAt(p?.created_at, p?.last_seen_at),
         contractSigned: !!p?.contract_signed_at,
         idSubmitted: Boolean(p?.user_id && kycByUid.get(p.user_id) && !["nicht_gestartet","abgelehnt"].includes(kycByUid.get(p.user_id)!)),
       };
