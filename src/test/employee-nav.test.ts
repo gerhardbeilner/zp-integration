@@ -19,6 +19,11 @@ describe("Bewerber-Menü und Pflicht-Ablauf", () => {
     expect(flowTarget({ ...done, onboardingDone: false })).toBe("/onboarding");
     expect(flowTarget(done)).toBeNull();
   });
+  it("sperrt freigeschaltete Mitarbeiter nicht mehr wegen eines fehlenden Ausweises", () => {
+    expect(flowTarget({ ...done, kycOpen: true, approved: true })).toBeNull();
+    expect(flowTarget({ ...done, kycOpen: true, approved: false })).toBe("/verification");
+    expect(flowTarget({ ...done, contractPending: true, kycOpen: true, approved: true })).toBe("/contract");
+  });
   it("lässt „Passwort ändern“, Hilfe und Chat im Pflicht-Ablauf offen", () => {
     expect(isReachableDuringFlow("/settings", "/contract")).toBe(true);
     expect(isReachableDuringFlow("/faq", "/contract")).toBe(true);

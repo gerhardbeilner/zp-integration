@@ -216,12 +216,12 @@ export default function EmployeeLayout() {
   useEffect(() => {
     if (statusLoading || !user) return;
     if (checkedPath !== location.pathname) return; // erst frischen Stand abwarten
-    const target = flowTarget({ profileComplete, contractPending, kycOpen, onboardingDone });
+    const target = flowTarget({ profileComplete, contractPending, kycOpen, onboardingDone, approved: hasFullAccess(employeeStatus) });
     if (!target) return;
     // Hilfe, Chat und „Passwort ändern“ bleiben auch im Pflicht-Ablauf erreichbar.
     if (isReachableDuringFlow(location.pathname, target)) return;
     navigate(target);
-  }, [location.pathname, statusLoading, user, checkedPath, profileComplete, contractPending, kycOpen, onboardingDone, navigate]);
+  }, [location.pathname, statusLoading, user, checkedPath, profileComplete, contractPending, kycOpen, onboardingDone, employeeStatus, navigate]);
 
   if (loading || statusLoading) {
     return (
@@ -237,7 +237,7 @@ export default function EmployeeLayout() {
   if (!user) return null;
 
   const isActive = hasFullAccess(employeeStatus);
-  const target = flowTarget({ profileComplete, contractPending, kycOpen, onboardingDone });
+  const target = flowTarget({ profileComplete, contractPending, kycOpen, onboardingDone, approved: hasFullAccess(employeeStatus) });
   const allItems = buildNavItems({ kycPending, kycRejected, contractPending, smsVisible });
   // Solange ein Pflicht-Schritt offen ist, führt das Menü dorthin; gezeigt wird nur, was sich öffnen lässt.
   if (target && !isActive && !allItems.some((i) => i.url === target)) {

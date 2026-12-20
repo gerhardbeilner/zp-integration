@@ -1,6 +1,13 @@
 /** Pflicht-Ablauf nach der Bewerbung und was währenddessen erreichbar bleibt. */
 
-export type FlowState = { profileComplete: boolean; contractPending: boolean; kycOpen: boolean; onboardingDone: boolean };
+export type FlowState = {
+  profileComplete: boolean;
+  contractPending: boolean;
+  kycOpen: boolean;
+  onboardingDone: boolean;
+  /** Vom Admin freigeschaltet: Der Ausweis sperrt das Portal dann nicht mehr. */
+  approved?: boolean;
+};
 
 /** Diese Seiten bleiben auch während des Pflicht-Ablaufs offen (Hilfe, Chat, Passwort ändern). */
 export const FLOW_FREE_PATHS = ["/chat", "/faq", "/settings"];
@@ -16,7 +23,8 @@ const STEP_TITLES: Record<string, string> = {
 export function flowTarget(s: FlowState): string | null {
   if (!s.profileComplete) return "/complete-profile";
   if (s.contractPending) return "/contract";
-  if (s.kycOpen) return "/verification";
+  // Die Freischaltung durch den Admin geht vor: Der Ausweis kann nachgereicht werden.
+  if (s.kycOpen && !s.approved) return "/verification";
   if (!s.onboardingDone) return "/onboarding";
   return null;
 }
