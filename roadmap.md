@@ -38,6 +38,7 @@
 
 - [x] Übersicht: veralteten Hinweis „ersten Termin buchen“ durch Prüfung → Bescheid per E-Mail → erster Auftrag ersetzt.
 - [x] Nach dem Ausweis-Upload dieselben drei Schritte als Bestätigung anzeigen.
-- [ ] Ergebnis der gründlichen Sicherheitsprüfung auswerten — läuft im Hintergrund, Meldung folgt.
+- [x] Gründliche Sicherheitsprüfung ausgewertet: 6 kritische Funde, 30 Warnungen.
+- [ ] Sicherheitsfunde beheben (zuerst die 6 kritischen) — wartet auf Freigabe des Inhabers, da einzelne Korrekturen den Bewerbungsablauf berühren.
 - [ ] Leads aus Meta/Indeed per Datei importieren (vom Inhaber gewählter Weg) — Import ist vorhanden, Aufgabe des Inhabers.
 - [ ] Aufträge und Teamleiter-Bild hinterlegen — Aufgabe des Inhabers.
