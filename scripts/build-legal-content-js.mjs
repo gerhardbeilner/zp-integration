@@ -23,7 +23,9 @@ let out = src
   .replace(/\)\[c\]!,/g, ")[c],")
   .replace(/b\.primary_color!/g, "b.primary_color")
   .replace(/\(b\.primary_color \?\? ""\)/g, '(b.primary_color || "")')
-  .replace(/^export const LEGAL_CONTENT_VERSION/m, "export const LEGAL_CONTENT_VERSION");
+  .replace(/^export const LEGAL_CONTENT_VERSION/m, "export const LEGAL_CONTENT_VERSION")
+  // Sichere Platzhalter (fillPlaceholders)
+  .replace(/\(src: unknown, values: unknown, kind: unknown\)/g, "(src, values, kind)");
 
 out = out.replace(
   "/**\n * Zentrale Rechtstexte",

@@ -32,13 +32,17 @@ describe("Landing-Schnittstelle: Direkt-Login", () => {
     expect(readDirectLoginToken("#anderes=1")).toBeNull();
   });
   it("die Antwort enthält email und direct_login_url, das Passwort steht in keiner URL", () => {
-    const access = publicPortalAccess({ email: "anna@example.de", password: "Geheim12345", login_url: "https://portal.muster.de/login" }, "tok");
+    const access = publicPortalAccess({ email: "anna@example.de", password: "Geheim12345", login_url: "https://portal.muster.de/login" }, "tok", true);
     expect(access).toMatchObject({ email: "anna@example.de", direct_login_url: "https://portal.muster.de/login#direct=tok" });
     expect(access?.direct_login_url).not.toContain("Geheim12345");
     expect(access?.login_url).not.toContain("Geheim12345");
   });
   it("bei bestehendem Konto gibt es keinen Zugang", () => {
-    expect(publicPortalAccess(null, "tok")).toBeNull();
+    expect(publicPortalAccess(null, "tok", true)).toBeNull();
+  });
+  it("für eine frühere Bewerbung zeigt die Antwort nie Zugangsdaten", () => {
+    const access = { email: "anna@example.de", password: "Geheim12345", login_url: "https://portal.muster.de/login" };
+    expect(publicPortalAccess(access, "tok", false)).toBeNull();
   });
 });
 

@@ -4,6 +4,7 @@
 // gebucht und wird hier bewusst NICHT mehr geöffnet.
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { escapeLike } from "@/lib/like-escape";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -77,7 +78,7 @@ export const Route = createFileRoute("/api/public/application-lookup")({
         const { data: apps, error } = await supabaseAdmin
           .from("applications")
           .select("id, full_name, email, phone, source_slug, source_landing_id, target_landing_id, booking_status, scheduled_at, calendly_event_uri, calendly_invitee_uri, tenant_id, created_at, magic_token, magic_token_expires_at")
-          .ilike("email", email)
+          .ilike("email", escapeLike(email))
           .order("created_at", { ascending: false })
           .limit(10);
 
@@ -143,23 +144,9 @@ export const Route = createFileRoute("/api/public/application-lookup")({
         );
         void (targetLanding?.slug ?? app.source_slug);
 
-        let magicToken: string | null = app.magic_token ?? null;
-        // Bewerbungs-/Interview-Magic-Links laufen bewusst NICHT ab.
-        if (!magicToken) {
-          magicToken = `${crypto.randomUUID()}-${crypto.randomUUID().slice(0, 8)}`;
-          const { error: tokenError } = await supabaseAdmin
-            .from("applications")
-            .update({
-              magic_token: magicToken,
-              magic_token_expires_at: null,
-              target_landing_id: targetLanding?.id ?? app.target_landing_id ?? null,
-            } as any)
-            .eq("id", app.id);
-          if (tokenError) {
-            console.error("[application-lookup] token update failed", tokenError);
-            return json({ error: "Bewerbungslink konnte nicht erstellt werden." }, 500);
-          }
-        }
+        // Diese öffentliche Abfrage ändert nie eine Bewerbung: ohne vorhandenen Link gibt es nur die neutrale Antwort.
+        const magicToken: string | null = app.magic_token ?? null;
+        if (!magicToken) return json({ found: false, message: GENERIC_MESSAGE });
         let base = (parsed.data.portal_url || new URL(request.url).origin).replace(/\/+$/, "");
         // Hinter Cloudflare kommt der Origin intern oft als http:// an —
         // Magic-Links muessen immer https sein (Token nicht unverschluesselt).

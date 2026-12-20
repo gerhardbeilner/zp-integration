@@ -32,7 +32,6 @@ import StepIdentity from "@/components/register/StepIdentity";
 import StepOptional from "@/components/register/StepOptional";
 import { usePortalTheme } from "@/hooks/use-portal-theme";
 import WhatsAppSupportButton from "@/components/WhatsAppSupportButton";
-import { isEmailBlocked as checkEmailBlocked } from "@/lib/employee-block.functions";
 
 
 const STORAGE_KEY = "onboarding_wizard_step";
@@ -311,21 +310,13 @@ function RegisterPage() {
     setLoading(true);
     try {
       const fullName = `${firstName.trim()} ${lastName.trim()}`;
-      try {
-        const blockCheck: any = await checkEmailBlocked({ data: { email: trimmedEmail } });
-        if (blockCheck?.blocked) {
-          toast({ title: "Registrierung fehlgeschlagen", description: "E-Mail oder Passwort ist falsch.", variant: "destructive" });
-          return;
-        }
-      } catch {
-        /* Prüfung nicht erreichbar – Registrierung läuft normal weiter */
-      }
 
       const { data: fnData, error: fnErr } = await supabase.functions.invoke("send-signup-confirmation", {
         body: {
           email: trimmedEmail,
           password,
           tenant_id: tenantId,
+          invitation_token: token || undefined,
           full_name: fullName,
           redirect_to: `${window.location.origin}/auth/confirmed`,
         },
@@ -476,21 +467,6 @@ function RegisterPage() {
       const fullName = `${firstName.trim()} ${lastName.trim()}`;
       const trimmedEmail = email.trim();
 
-      // Gesperrte Konten dürfen sich nicht neu registrieren – gleiche
-      // neutrale Meldung wie bei einem falschen Passwort.
-      try {
-        const blockCheck: any = await checkEmailBlocked({ data: { email: trimmedEmail } });
-        if (blockCheck?.blocked) {
-          toast({
-            title: "Registrierung fehlgeschlagen",
-            description: "E-Mail oder Passwort ist falsch.",
-            variant: "destructive",
-          });
-          return;
-        }
-      } catch {
-        /* Prüfung nicht erreichbar – Registrierung läuft normal weiter */
-      }
 
 
       // 1. Account via Edge Function anlegen (sendet Confirmation-Mail über Tenant-SMTP)
@@ -499,6 +475,7 @@ function RegisterPage() {
           email: trimmedEmail,
           password,
           tenant_id: tenantId,
+          invitation_token: token || undefined,
           full_name: fullName,
           redirect_to: `${window.location.origin}/auth/confirmed`,
         },

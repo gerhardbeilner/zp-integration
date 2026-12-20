@@ -24,7 +24,7 @@
 - [ ] Anrede im Portal selbst prüfen — Inhaber hat die automatische Umstellung abgebrochen und übernimmt die Prüfung.
 - [ ] SMS-Anbieter anbinden — wartet auf Entscheidung des Inhabers; bis dahin Versand nur per E-Mail.
 - [ ] WhatsApp-Nummer je Firma unter Einstellungen → WhatsApp eintragen — Aufgabe des Inhabers.
-- [ ] Sicherheits- und Fehlerprüfung vor dem Deploy — vom Inhaber für den Schluss vorgesehen.
+- [x] Sicherheitsprüfung vor dem Deploy durchgeführt (20.12.2026).
 
 # Orientierung für neue Mitarbeiter
 
@@ -39,6 +39,8 @@
 - [x] Übersicht: veralteten Hinweis „ersten Termin buchen“ durch Prüfung → Bescheid per E-Mail → erster Auftrag ersetzt.
 - [x] Nach dem Ausweis-Upload dieselben drei Schritte als Bestätigung anzeigen.
 - [x] Gründliche Sicherheitsprüfung ausgewertet: 6 kritische Funde, 30 Warnungen.
-- [ ] Sicherheitsfunde beheben (zuerst die 6 kritischen) — wartet auf Freigabe des Inhabers, da einzelne Korrekturen den Bewerbungsablauf berühren.
+- [x] Alle 36 Sicherheitsfunde im Code behoben (6 kritisch, 30 Warnungen); neue Tests und lokale Datenbankprüfung bestanden.
+- [ ] Sicherheitskorrekturen ausliefern — wartet auf Deploy durch den Inhaber; drei Funde (Beschäftigungsart, Eigen-Buchungen, Vertrag nach Deaktivierung) wirken erst, wenn der Deploy die neue Datenbank-Regel einspielt.
+- [ ] Nach dem Deploy Testbewerbung und Landing Pages prüfen (Pixel, Darstellung) — Aufgabe des Inhabers.
 - [ ] Leads aus Meta/Indeed per Datei importieren (vom Inhaber gewählter Weg) — Import ist vorhanden, Aufgabe des Inhabers.
 - [ ] Aufträge und Teamleiter-Bild hinterlegen — Aufgabe des Inhabers.

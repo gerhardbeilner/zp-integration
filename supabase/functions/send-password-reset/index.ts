@@ -140,19 +140,21 @@ serve(async (req) => {
     if (tenant.emails_paused) {
       // Generic OK (keine Enumeration), aber loggen
       await logEmail(admin, tenant, email, "(Passwort-Reset)", null, "failed", `skipped: tenant paused (${tenant.emails_paused_reason ?? "n/a"})`);
-      return new Response(JSON.stringify({ ok: true, warn: "paused" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     // Bounce-Suppression: Empfänger mit email_status != 'active' überspringen.
     // Schützt Sender-Reputation. Antwort bleibt ok (keine Enumeration).
+    // Adresse wörtlich vergleichen (kein Suchmuster) und nach außen nie verraten, ob sie gesperrt ist.
+    const likeExact = email.replace(/[\\%_]/g, (c: string) => `\\${c}`);
     try {
       const [{ data: prof }, { data: app }] = await Promise.all([
-        admin.from("profiles").select("email_status").ilike("email", email).neq("email_status", "active").limit(1).maybeSingle(),
-        admin.from("applications").select("email_status").ilike("email", email).neq("email_status", "active").limit(1).maybeSingle(),
+        admin.from("profiles").select("email_status").ilike("email", likeExact).neq("email_status", "active").limit(1).maybeSingle(),
+        admin.from("applications").select("email_status").ilike("email", likeExact).neq("email_status", "active").limit(1).maybeSingle(),
       ]);
       if (prof || app) {
         await logEmail(admin, tenant, email, "(Passwort-Reset)", null, "failed", "skipped: email_status != active (bounce/complaint suppression)");
-        return new Response(JSON.stringify({ ok: true, warn: "suppressed" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
     } catch (e) {
       console.warn("suppression-check failed (continuing):", e);

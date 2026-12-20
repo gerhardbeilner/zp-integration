@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { fillPlaceholders } from "@/lib/legal-content";
 import { visibleInArchive } from "@/lib/archive";
 import { setPortalArchive } from "@/lib/archive.functions";
 import { Switch } from "@/components/ui/switch";
@@ -377,8 +378,7 @@ function LandingGeneratorPage() {
   const previewSrcDoc = (() => {
     const theme = THEMES.find((t) => t.id === themeId);
     if (!theme) return "";
-    const replace = (src: string) => {
-      let out = src;
+    const replace = (src: string, kind: "html" | "css" = "html") => {
       // Auto-Defaults für SEO, damit Preview den Tab-Titel anzeigt
       const seoTitle = branding.seo_title || (branding.firmenname ? `${branding.firmenname} — Karriere & Beratung` : "Landing-Page");
       const seoDesc = branding.seo_description || (branding.firmenname ? `${branding.firmenname} — Jetzt bewerben.` : "");
@@ -400,20 +400,13 @@ function LandingGeneratorPage() {
         hrb_nummer: previewBranding.hrb || "",
       };
       const merged: Record<string, unknown> = { ...aliases, ...previewBranding, ...previewSlots };
-      for (let i = 0; i < 3; i++) {
-        let changed = false;
-        for (const [k, v] of Object.entries(merged)) {
-          const token = `{{${k}}}`;
-          if (out.includes(token)) { out = out.split(token).join(String(v ?? "")); changed = true; }
-        }
-        if (!changed) break;
-      }
-      return out;
+      // Dieselbe Entschärfung wie auf der Live-Seite: gespeicherte Werte laufen in der Vorschau nie als Code.
+      return fillPlaceholders(src, merged, kind);
     };
     let html = isSiteTheme(themeId)
       ? replace(renderSitePage(theme as any, { pages: sitePages ?? undefined, slug: previewPageSlug }).html)
       : replace(theme.html);
-    const css = replace(theme.css);
+    const css = replace(theme.css, "css");
     // Leere/kaputte Meta-Tags auch im Preview entfernen
     if (!branding.seo_image) {
       html = html.replace(/\s*<meta[^>]*property=["']og:image["'][^>]*content=["']["'][^>]*>\s*/gi, "\n");
@@ -1175,7 +1168,7 @@ document.addEventListener('submit', function(e){
                     className="font-mono text-xs"
                   />
                   <p className="text-[10px] text-muted-foreground mt-1">
-                    Gefüllt: Dieser Code wird 1:1 eingebunden und <strong>überschreibt die Pixel-ID oben</strong>. Das Ereignis <code>Lead</code> auf <code>/danke</code> und der Einwilligungs-Hinweis bleiben automatisch erhalten. Leer = es gilt die Pixel-ID.
+                    Gefüllt: Aus dem Code wird <strong>nur die Pixel-ID</strong> übernommen; sie überschreibt die Pixel-ID oben. Zusätzlicher Code wird aus Sicherheitsgründen nicht ausgeführt. Seitenaufruf, das Ereignis <code>Lead</code> auf <code>/danke</code> und der Einwilligungs-Hinweis laufen automatisch. Leer = es gilt die Pixel-ID.
                   </p>
                 </Field>
                 {branding.flow_type === "fast" && (

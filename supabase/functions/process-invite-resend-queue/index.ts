@@ -17,7 +17,7 @@ import { berlinHour, guardSend, isInsideSendWindow } from "../_shared/send-guard
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -28,8 +28,35 @@ const corsHeaders = {
 const MAX_PER_RUN = MAX_PER_RUN_PER_TENANT;
 
 
+async function authorize(req: Request, admin: any): Promise<{ ok: true } | { ok: false; status: number; msg: string }> {
+  const cronSecret = (Deno.env.get("CRON_SECRET") ?? "").trim();
+  const serviceRoleKey = (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SERVICE_ROLE_KEY") ?? "").trim();
+  const provided = (req.headers.get("x-cron-secret") ?? "").trim();
+  if (cronSecret && provided && provided === cronSecret) return { ok: true };
+  const authHeader = req.headers.get("authorization") ?? "";
+  const jwt = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : "";
+  const apiKey = (req.headers.get("apikey") ?? "").trim();
+  if (serviceRoleKey && (jwt === serviceRoleKey || apiKey === serviceRoleKey)) return { ok: true };
+  if (!jwt) return { ok: false, status: 401, msg: "Unauthorized" };
+  const { data: userRes, error } = await admin.auth.getUser(jwt);
+  if (error || !userRes?.user) return { ok: false, status: 401, msg: "Unauthorized" };
+  const { data: role } = await admin.from("user_roles").select("role").eq("user_id", userRes.user.id).eq("role", "admin").maybeSingle();
+  if (!role) return { ok: false, status: 403, msg: "Forbidden" };
+  return { ok: true };
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const admin = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
+  );
+
+  // Nur der Zeitplan (Service-Schlüssel oder Cron-Geheimnis) oder ein angemeldeter Admin darf die Warteschlange anfassen.
+  const auth = await authorize(req, admin);
+  if (!auth.ok) return json({ error: auth.msg }, auth.status);
 
   const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
   const ignoreQuiet = body?.ignore_quiet_hours === true;
@@ -39,12 +66,6 @@ serve(async (req) => {
     return json({ skipped: "outside_send_window", hour: berlinHour() }, 200);
   }
 
-
-  const admin = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    { auth: { autoRefreshToken: false, persistSession: false } },
-  );
 
   // Notbremse: Diese Legacy-Drip-Queue darf keine Registrierungs-/Willkommens-
   // Mails mehr automatisch versenden. Einladungen erfolgen nur noch explizit

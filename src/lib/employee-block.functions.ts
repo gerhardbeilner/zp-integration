@@ -4,7 +4,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 /**
  * Mitarbeiter sperren / freigeben.
- * Gesperrte Konten können sich nicht mehr anmelden und nicht neu registrieren.
+ * Gesperrte Konten können sich nicht mehr anmelden und nicht neu registrieren
+ * (die Adresse ist bereits vergeben) und verlieren ihre Verwaltungsrechte.
  * Der Mitarbeiter sieht davon nichts (normale Fehlermeldung beim Login).
  */
 
@@ -29,6 +30,7 @@ export const setEmployeeBlocked = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => BlockSchema.parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    if (data.blocked && data.user_id === context.userId) throw new Error("Das eigene Konto kann nicht gesperrt werden.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const sb = supabaseAdmin as any;
 
@@ -41,6 +43,14 @@ export const setEmployeeBlocked = createServerFn({ method: "POST" })
       })
       .eq("user_id", data.user_id);
     if (error) throw new Error(error.message);
+
+    // Eine Sperre entzieht sofort alle Verwaltungsrechte. Ein bereits ausgestelltes Anmelde-Token
+    // bleibt kurz gültig – ohne Rolle öffnet es aber keine Verwaltungsfunktion mehr.
+    // Nach dem Freigeben vergibt ein Admin die Rolle bei Bedarf neu.
+    if (data.blocked) {
+      const { error: roleErr } = await sb.from("user_roles").delete().eq("user_id", data.user_id);
+      if (roleErr) throw new Error(`Rechte konnten nicht entzogen werden: ${roleErr.message}`);
+    }
 
     // Laufende Sitzung beenden, damit die Sperre sofort greift.
     if (data.blocked) {
@@ -64,35 +74,4 @@ export const setEmployeeBlocked = createServerFn({ method: "POST" })
     }
 
     return { ok: true, blocked: data.blocked };
-  });
-
-const EmailSchema = z.object({ email: z.string().email() });
-
-/**
- * Öffentlich: prüft vor der Registrierung, ob diese E-Mail zu einem
- * gesperrten Konto gehört. Gibt nur true/false zurück, keine Details.
- */
-export const isEmailBlocked = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => EmailSchema.parse(input))
-  .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const sb = supabaseAdmin as any;
-    const email = data.email.trim().toLowerCase();
-
-    try {
-      const { data: profs } = await sb
-        .from("profiles")
-        .select("user_id")
-        .eq("is_blocked", true);
-      const ids: string[] = (profs ?? []).map((p: any) => p.user_id);
-      if (ids.length === 0) return { blocked: false };
-
-      for (const id of ids) {
-        const { data: u } = await supabaseAdmin.auth.admin.getUserById(id);
-        if ((u?.user?.email ?? "").toLowerCase() === email) return { blocked: true };
-      }
-    } catch {
-      /* im Zweifel nicht blockieren */
-    }
-    return { blocked: false };
   });

@@ -33,12 +33,17 @@ export function readDirectLoginToken(hash: string): string | null {
   try { return decodeURIComponent(m[1]); } catch { return null; }
 }
 
-/** Was eine externe Landing Page zurückbekommt. Passwort und login_url bleiben für bestehende Seiten erhalten. */
+/**
+ * Was eine externe Landing Page zurückbekommt. Passwort und login_url bleiben für bestehende Seiten erhalten.
+ * Zugangsdaten gibt es nur für eine Bewerbung, die diese Anfrage selbst angelegt hat – wird ein Konto für
+ * eine frühere Bewerbung nachgeholt, gehen sie ausschließlich an deren Postfach.
+ */
 export function publicPortalAccess(
   access: { email: string; password: string; login_url: string } | null,
   tokenHash: string | null,
+  createdByThisRequest: boolean,
 ): { email: string; password: string; login_url: string; direct_login_url: string } | null {
-  if (!access) return null;
+  if (!access || !createdByThisRequest) return null;
   return { ...access, direct_login_url: buildDirectLoginUrl(access.login_url, tokenHash) };
 }
 

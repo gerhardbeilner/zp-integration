@@ -34,3 +34,9 @@ use the editor.
 - Retain the user-managed server and existing Supabase authentication; the owner explicitly rejected a data/account move to Lovable Cloud.
 - Keep standalone server programs and historical SQL as deployment/reference material; do not launch jobs or apply external migrations automatically.
 - Preserve the source compiler compatibility settings during import so stricter template-only flags do not alter the imported code contract.
+
+## Security rules for public and privileged code
+- Compare e-mail addresses literally: wrap values for `.ilike()`/`.or()` with `escapeLike`/`orIlikeExact` from src/lib/like-escape.ts, and log addresses only through `maskEmail`. Why: `%` and `_` are valid in addresses and once matched other applicants' records.
+- Public routes never return credentials, login codes or SMS for a record the request did not create itself, and never write to records found only by a caller-supplied e-mail. Why: an address alone is not proof of ownership.
+- Template placeholders for landing pages and the admin preview go through `fillPlaceholders` in src/lib/legal-content.ts (mirrored to landing-server/legal-content.js via scripts/build-legal-content-js.mjs); never substitute values with split/join. Why: values must be neutralised for the place they land in (text, attribute, script, stylesheet).
+- Values from public forms inside mail templates of supabase/functions pass through _shared/template-escape.ts. Why: names once became markup, links and buttons in reminder mails.

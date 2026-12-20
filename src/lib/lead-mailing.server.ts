@@ -1,4 +1,6 @@
 // Serverseitiger Lead-Versand über Resend + Verarbeitung der Resend-Webhooks.
+import { escapeLike, orIlikeExact } from "@/lib/like-escape";
+import { checkInboundAttachment, MAX_INBOUND_ATTACHMENT_BYTES } from "@/lib/mail-attachment-policy";
 import { berlinStartOfDay, mailAddressVariants, resolveTenantFromRecipient } from "./lead-mailing";
 import {
   leadAllowance,
@@ -274,7 +276,7 @@ export async function handleResendEvent(evt: any) {
       if (!isPermanentBounce(data.bounce)) return { ignored: "transient_bounce" };
     }
     const status = type === "email.bounced" ? "bounced" : "unsubscribed";
-    await db.from("applications").update({ lead_mail_status: status, lead_mail_error: type }).ilike("email", to).not("lead_source", "is", null);
+    await db.from("applications").update({ lead_mail_status: status, lead_mail_error: type }).ilike("email", escapeLike(to)).not("lead_source", "is", null);
     return { updated: status };
   }
 
@@ -304,7 +306,8 @@ export async function handleResendEvent(evt: any) {
       .in("peer_email", variants).eq("direction", "out").order("created_at", { ascending: false }).limit(1).maybeSingle();
     const { data: app } = prev
       ? { data: prev.application_id ? { id: prev.application_id, tenant_id: prev.tenant_id } : null }
-      : await db.from("applications").select("id, tenant_id, lead_source").or(variants.map((v) => `email.ilike.${v}`).join(","))
+      // Absenderadresse wörtlich vergleichen: `%` und `_` dürfen nie als Suchmuster wirken.
+      : await db.from("applications").select("id, tenant_id, lead_source").or(orIlikeExact("email", variants))
           .order("created_at", { ascending: false }).limit(1).maybeSingle();
     // Auch Firmen ohne eigenen Eintrag: ihre automatische Adresse (Kontakt-E-Mail bzw. info@Domain) zählt mit.
     const [{ data: senderRows }, { data: senderTenants }] = await Promise.all([
@@ -316,7 +319,11 @@ export async function handleResendEvent(evt: any) {
     const recipientTenant = resolveTenantFromRecipient(toList, senders);
     // The provider index is partial (WHERE provider_id IS NOT NULL).
     // PostgREST ON CONFLICT without that predicate cannot infer it (42P10).
-    const attachments = providerId ? await storeInboundAttachments(db, providerId) : [];
+    const inbound = providerId ? await storeInboundAttachments(db, providerId) : { stored: [], skipped: [] };
+    const attachments = inbound.stored;
+    if (inbound.skipped.length) {
+      text = `${text}\n\n[Nicht gespeichert (Dateityp nicht erlaubt, zu groß oder Inhalt passt nicht zur Endung): ${inbound.skipped.join(", ")}]`;
+    }
     const { error: insertError } = await db.from("lead_messages").insert({
       attachments,
       application_id: app?.id ?? null, profile_id: prev?.profile_id ?? null,
@@ -426,28 +433,34 @@ export async function storeAttachment(db: any, folder: string, name: string, typ
 }
 
 /** Holt Anhänge einer eingegangenen Mail aus Resend. Fehler verhindern nie das Speichern der Mail. */
-async function storeInboundAttachments(db: any, providerId: string): Promise<StoredAttachment[]> {
+async function storeInboundAttachments(db: any, providerId: string): Promise<{ stored: StoredAttachment[]; skipped: string[] }> {
+  const out: StoredAttachment[] = [];
+  const skipped: string[] = [];
   try {
     const { apiKey } = await loadResendConfig();
-    if (!apiKey) return [];
+    if (!apiKey) return { stored: out, skipped };
     const r = await fetch(`${RESEND_API}/emails/receiving/${encodeURIComponent(providerId)}/attachments`, { headers: { Authorization: `Bearer ${apiKey}` } });
-    if (!r.ok) { console.error(`[resend-attachments] ${r.status}: ${(await r.text()).slice(0, 200)}`); return []; }
+    if (!r.ok) { console.error(`[resend-attachments] ${r.status}: ${(await r.text()).slice(0, 200)}`); return { stored: out, skipped }; }
     const body = await r.json();
     const list: any[] = Array.isArray(body?.data) ? body.data : Array.isArray(body) ? body : [];
-    const out: StoredAttachment[] = [];
     for (const a of list.slice(0, 20)) {
+      const name = safeName(String(a?.filename ?? "datei"));
       const url = a?.download_url;
-      if (!url || (a?.size && a.size > 15 * 1024 * 1024)) continue;
+      if (!url || (a?.size && a.size > MAX_INBOUND_ATTACHMENT_BYTES)) { skipped.push(name); continue; }
       const f = await fetch(url);
       if (!f.ok) continue;
+      // Angekündigte Größe zählt nicht: geprüft wird, was wirklich ankam.
+      const declared = Number(f.headers.get("content-length") ?? 0);
+      if (declared > MAX_INBOUND_ATTACHMENT_BYTES) { skipped.push(name); continue; }
       const bytes = new Uint8Array(await f.arrayBuffer());
-      out.push(await storeAttachment(db, `in/${providerId}`, a?.filename ?? "datei", a?.content_type ?? "", bytes));
+      const verdict = checkInboundAttachment(name, bytes);
+      if (!verdict.ok) { skipped.push(name); continue; }
+      out.push(await storeAttachment(db, `in/${providerId}`, name, verdict.mime, bytes));
     }
-    return out;
   } catch (e) {
     console.error("[resend-attachments]", e);
-    return [];
   }
+  return { stored: out, skipped };
 }
 
 export type PortalMailTarget = { email: string; profileId?: string | null; applicationId?: string | null; name?: string | null };

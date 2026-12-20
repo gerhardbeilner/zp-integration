@@ -21,6 +21,7 @@ import { guardSend } from "../_shared/send-guard.ts";
 import { isDuplicateSend } from "../_shared/dedupe.ts";
 import { claimEmailEvent, finishEmailClaim } from "../_shared/send-claim.ts";
 import { formatAppointmentDate, formatAppointmentTime } from "../_shared/format-datetime.ts";
+import { htmlSafeVars, subjectSafeVars } from "../_shared/template-escape.ts";
 
 
 const FUNCTION_VERSION = "2026-08-03-fasttrack-interview-link-v2";
@@ -155,7 +156,7 @@ function buildHtml(subject: string, body: string, signature: string, tenant: Ten
   // Erst CTAs zu Platzhaltern (damit ihre URLs nicht von der Auto-Linkify-Regex verstümmelt werden),
   // dann Klartext-URLs verlinken, dann CTAs als Buttons einsetzen.
   const ctaHtml: string[] = [];
-  const withPlaceholders = renderTemplate(body, vars)
+  const withPlaceholders = renderTemplate(body, htmlSafeVars(vars))
     .replace(/\{\{cta:([^|}]*)\|([^}]*)\}\}/g, (_m, label, href) => {
       const cleanHref = String(href).trim();
       if (!cleanHref) return "";
@@ -166,8 +167,8 @@ function buildHtml(subject: string, body: string, signature: string, tenant: Ten
     .replace(/\n/g, "<br>")
     .replace(/(https?:\/\/[^\s<]+)/g, `<a href="$1" style="color:${color};text-decoration:underline;">$1</a>`)
     .replace(/\u0000CTA(\d+)\u0000/g, (_m, i) => ctaHtml[Number(i)] ?? "");
-  const subj = renderTemplate(subject, vars);
-  const sigText = signature ? renderTemplate(signature, vars) : "";
+  const subj = renderTemplate(subject, subjectSafeVars(vars));
+  const sigText = signature ? renderTemplate(signature, htmlSafeVars(vars)) : "";
   const bodyForWrapper = sigText
     ? `${bodyHtml}\n\n<div style="border-top:1px solid #e2e8f0;margin-top:24px;padding-top:16px;color:#94a3b8;font-size:12px;line-height:1.5">${sigText.replace(/\n/g, "<br>")}</div>`
     : bodyHtml;
@@ -317,7 +318,7 @@ async function run24hPass(admin: any, tenants: Map<string, TenantRow>, dryRun: b
 
     if (dryRun) { sent++; continue; }
 
-    const renderedSubject = renderTemplate(DEFAULT_SUBJECT_24H, vars);
+    const renderedSubject = renderTemplate(DEFAULT_SUBJECT_24H, subjectSafeVars(vars));
     const html = buildHtml(DEFAULT_SUBJECT_24H, DEFAULT_BODY_24H, tenant.email_signature ?? "", tenant, vars);
 
     const allowance = await guardSend({
@@ -543,7 +544,7 @@ serve(async (req) => {
       let renderedSubject = "";
       let html = "";
       try {
-        renderedSubject = renderTemplate(subject, vars);
+        renderedSubject = renderTemplate(subject, subjectSafeVars(vars));
         html = buildHtml(subject, bodyT, tenant.email_signature ?? "", tenant, vars);
         const eventKey = `interview_invite_30min:${a.id}:${a.scheduled_at}`;
         const claim = await claimEmailEvent(admin, {

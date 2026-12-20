@@ -7,7 +7,7 @@
  * beide Dateien anpassen und die Version hochzählen.
  */
 
-export const LEGAL_CONTENT_VERSION = "2026-09-15.1";
+export const LEGAL_CONTENT_VERSION = "2026-12-20.1";
 
 export type LegalBranding = {
   firmenname?: string;
@@ -357,4 +357,142 @@ export function buildLegalPage(
 </footer>
 </body>
 </html>`;
+}
+
+// ── Sichere Platzhalter für Landing Pages ───────────────────────────────────
+// Firmendaten und Slot-Texte werden vom Portal gepflegt und landen in Seiten, die fremde Besucher
+// öffnen. Je nach Stelle in der Vorlage wird ein Wert passend entschärft, damit er dort immer nur
+// Inhalt bleibt und nie ausführbarer Code wird.
+
+const RICH_BLOCKED_TAGS = new Set([
+  "script", "iframe", "object", "embed", "base", "meta", "link", "frame", "frameset", "applet",
+  "animate", "set", "animatetransform", "animatemotion",
+]);
+const RICH_URL_ATTRS = new Set(["href", "src", "action", "formaction", "xlink:href", "poster", "data", "background"]);
+
+/** true bei Adressen, die im Browser Code ausführen würden (javascript:, vbscript:, data: außer Bildern). */
+export function isDangerousUrl(v: unknown): boolean {
+  const decoded = String(v ?? "")
+    .replace(/&#x([0-9a-f]+);?/gi, (_m, h) => String.fromCodePoint(Math.min(parseInt(h, 16) || 32, 0x10ffff)))
+    .replace(/&#([0-9]+);?/g, (_m, n) => String.fromCodePoint(Math.min(Number(n) || 32, 0x10ffff)))
+    .replace(/&(colon|tab|newline);/gi, (_m, n) => (String(n).toLowerCase() === "colon" ? ":" : " "))
+    .replace(/[\u0000-\u0020\u007f]+/g, "")
+    .toLowerCase();
+  if (/^(javascript|vbscript):/.test(decoded)) return true;
+  return /^data:/.test(decoded) && !/^data:image\/(png|jpe?g|gif|webp|avif|svg\+xml|x-icon|vnd\.microsoft\.icon)[;,]/.test(decoded);
+}
+
+/** Wert in einem HTML-Attribut: Anführungszeichen und spitze Klammern maskiert, vorhandene Entities bleiben. */
+export function escapeAttrValue(v: unknown): string {
+  const s = String(v ?? "");
+  if (isDangerousUrl(s)) return "#";
+  return s
+    .replace(/&(?![a-zA-Z][a-zA-Z0-9]*;|#[0-9]+;|#x[0-9a-fA-F]+;)/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Wert im sichtbaren Seitentext: Formatierung (Absätze, Überschriften, Links, Bilder …) bleibt
+ * unverändert erhalten. Entfernt werden Skripte, eingebettete Fremdseiten, Ereignis-Attribute (on…)
+ * und ausführbare Adressen; jedes „<“, das kein sauberes Tag ist, wird als Text ausgegeben.
+ */
+export function sanitizeRichHtml(v: unknown): string {
+  const s = String(v ?? "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<script\b[\s\S]*?<\/script\s*>/gi, "");
+  const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:\s+[^\s"'<>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>/g;
+  const attrRe = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  let out = "";
+  let last = 0;
+  for (const m of s.matchAll(tagRe)) {
+    const index = m.index ?? 0;
+    out += s.slice(last, index).replace(/</g, "&lt;");
+    last = index + m[0].length;
+    const name = String(m[2] ?? "").toLowerCase();
+    if (RICH_BLOCKED_TAGS.has(name)) continue;
+    let unsafe = false;
+    let kept = "";
+    for (const a of String(m[3] ?? "").matchAll(attrRe)) {
+      const attrName = String(a[1] ?? "");
+      const lower = attrName.toLowerCase();
+      const value = a[2] ?? a[3] ?? a[4];
+      if (lower.startsWith("on") || lower === "srcdoc" || lower === "formaction") { unsafe = true; continue; }
+      if (value !== undefined && RICH_URL_ATTRS.has(lower) && isDangerousUrl(value)) { unsafe = true; continue; }
+      kept += value === undefined ? ` ${attrName}` : ` ${attrName}="${String(value).replace(/"/g, "&quot;")}"`;
+    }
+    out += unsafe ? `<${m[1] ?? ""}${m[2] ?? ""}${kept}${m[4] ? " /" : ""}>` : m[0];
+  }
+  return out + s.slice(last).replace(/</g, "&lt;");
+}
+
+/** Wert innerhalb eines Skripts: bleibt immer Teil einer Zeichenkette (auch in JSON gültig). */
+export function escapeScriptValue(v: unknown): string {
+  return String(v ?? "")
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, "\\u0022")
+    .replace(/'/g, "\\u0027")
+    .replace(/`/g, "\\u0060")
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/\$\{/g, "\\u0024{")
+    .replace(/\r?\n|\r/g, "\\n")
+    .replace(/[\u2028\u2029]/g, " ");
+}
+
+/** Wert in einem Stylesheet: kann weder die Regel noch den Style-Block verlassen. */
+export function escapeStyleValue(v: unknown): string {
+  return String(v ?? "").replace(/[<>{}]/g, "");
+}
+
+function fillTokens(text, values, encode) {
+  return String(text).replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (token, key) =>
+    Object.prototype.hasOwnProperty.call(values, key) ? encode(values[key]) : token,
+  );
+}
+
+function fillHtmlOnce(html, values) {
+  // Skript- und Style-Blöcke, Kommentare und Tags (Anführungszeichen beachtet) erkennen; alles dazwischen ist Seitentext.
+  const partRe = /<script\b(?:"[^"]*"|'[^']*'|[^'">])*>[\s\S]*?<\/script\s*>|<style\b(?:"[^"]*"|'[^']*'|[^'">])*>[\s\S]*?<\/style\s*>|<!--[\s\S]*?-->|<[a-zA-Z\/!](?:"[^"]*"|'[^']*'|[^'">])*>/g;
+  let out = "";
+  let last = 0;
+  for (const m of html.matchAll(partRe)) {
+    const index = m.index ?? 0;
+    out += fillTokens(html.slice(last, index), values, sanitizeRichHtml);
+    last = index + m[0].length;
+    const block = /^<(script|style)\b((?:"[^"]*"|'[^']*'|[^'">])*>)([\s\S]*)(<\/(?:script|style)\s*>)$/i.exec(m[0]);
+    if (block) {
+      const isScript = String(block[1]).toLowerCase() === "script";
+      out += `<${block[1]}${fillTokens(block[2], values, escapeAttrValue)}`
+        + fillTokens(block[3], values, isScript ? escapeScriptValue : escapeStyleValue)
+        + block[4];
+    } else {
+      out += fillTokens(m[0], values, escapeAttrValue);
+    }
+  }
+  return out + fillTokens(html.slice(last), values, sanitizeRichHtml);
+}
+
+/**
+ * Ersetzt {{platzhalter}} in einer Vorlage. kind: "html" (Seite), "css" (Stylesheet) oder "js" (Skript).
+ * Bis zu vier Durchläufe, weil Slot-Texte selbst wieder Platzhalter enthalten können.
+ */
+export function fillPlaceholders(src: unknown, values: unknown, kind: unknown): string {
+  const map = values && typeof values === "object" ? values : {};
+  let out = String(src ?? "");
+  for (let i = 0; i < 4; i++) {
+    const before = out;
+    if (kind === "html") out = fillHtmlOnce(out, map);
+    else out = fillTokens(out, map, kind === "js" ? escapeScriptValue : escapeStyleValue);
+    if (out === before) break;
+  }
+  return out;
+}
+
+/** Aus eingefügtem Meta-Pixel-Code wird nur die Pixel-ID gelesen; der Code selbst wird nie ausgeführt. */
+export function pixelIdFromCode(v: unknown): string {
+  const m = /fbq\(\s*["']init["']\s*,\s*["']([0-9]{8,20})["']/.exec(String(v ?? ""));
+  return m ? String(m[1]) : "";
 }

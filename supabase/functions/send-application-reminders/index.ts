@@ -20,6 +20,7 @@ import {
 } from "../_shared/limits.ts";
 import { formatAppointmentDate, formatAppointmentTime } from "../_shared/format-datetime.ts";
 import { claimEmailEvent, finishEmailClaim, releaseEmailClaim, type EmailClaim } from "../_shared/send-claim.ts";
+import { htmlSafeVars, subjectSafeVars } from "../_shared/template-escape.ts";
 
 const FUNCTION_VERSION = "2026-07-15-rebook-after-cancel-v9-smtp-rate-limit-safe";
 
@@ -291,7 +292,7 @@ function buildHtml(subject: string, body: string, signature: string, tenant: Ten
   // Erst CTAs zu Platzhaltern (damit ihre URLs nicht von der Auto-Linkify-Regex verstümmelt werden),
   // dann Klartext-URLs verlinken, dann CTAs als Buttons einsetzen.
   const ctaHtml: string[] = [];
-  const withPlaceholders = render(body, vars).replace(/\{\{cta:([^|}]*)\|([^}]*)\}\}/g, (_m, label, href) => {
+  const withPlaceholders = render(body, htmlSafeVars(vars)).replace(/\{\{cta:([^|}]*)\|([^}]*)\}\}/g, (_m, label, href) => {
     const cleanHref = String(href).trim();
     if (!cleanHref) return "";
     ctaHtml.push(`<table cellpadding="0" cellspacing="0" style="margin:16px 0"><tr><td style="background:${color};border-radius:8px"><a href="${cleanHref}" style="display:inline-block;padding:14px 28px;color:#fff;text-decoration:none;font-weight:600;font-size:15px">${String(label).trim()}</a></td></tr></table>`);
@@ -301,8 +302,8 @@ function buildHtml(subject: string, body: string, signature: string, tenant: Ten
     .replace(/\n/g, "<br>")
     .replace(/(https?:\/\/[^\s<]+)/g, `<a href="$1" style="color:${color};text-decoration:underline;">$1</a>`)
     .replace(/\u0000CTA(\d+)\u0000/g, (_m, i) => ctaHtml[Number(i)] ?? "");
-  const subj = render(subject, vars);
-  const sigText = signature ? render(signature, vars) : "";
+  const subj = render(subject, subjectSafeVars(vars));
+  const sigText = signature ? render(signature, htmlSafeVars(vars)) : "";
   const bodyForWrapper = sigText
     ? `${bodyHtml}\n\n<div style="border-top:1px solid #e2e8f0;margin-top:24px;padding-top:16px;color:#94a3b8;font-size:12px;line-height:1.5">${sigText.replace(/\n/g, "<br>")}</div>`
     : bodyHtml;
@@ -909,7 +910,7 @@ serve(async (req) => {
         appointment_date: scheduledDate ? formatAppointmentDate(scheduledDate, false) : "",
         appointment_time: scheduledDate ? formatAppointmentTime(scheduledDate) : "",
       };
-      const subject = render(tmplSubject, vars);
+      const subject = render(tmplSubject, subjectSafeVars(vars));
       const html = buildHtml(tmplSubject, tmplBody, tenant.email_signature ?? "", tenant, vars);
 
       if (dryRun) { sent++; results.push({ app: app.id, kind, status: "would_send", to: app.email }); continue; }

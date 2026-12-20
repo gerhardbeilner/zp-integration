@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeMailAddress } from "@/lib/lead-mailing";
+import { cleanPersonName } from "@/lib/support-chat";
 import { anredeFromHistory, anredeFromOwnMessages, buildCorrectionBlock, buildOwnStyleBlock, pickStyleSamples, resolveAnrede } from "@/lib/reply-context";
 
 /** Vorschläge enthalten den Stand fremder Personen – nur für Administratoren. */
@@ -21,7 +22,7 @@ export const getAiSuggestion = createServerFn({ method: "POST" })
     userId: z.string(),
     lastMessage: z.string().max(4000).default(""),
     context: z.array(z.object({ role: z.string(), content: z.string() })).optional(),
-    teamLeaderName: z.string().optional(),
+    teamLeaderName: z.string().max(200).optional(),
     instruction: z.string().max(2000).optional(),
     snippetBody: z.string().max(2000).optional(),
     currentDraft: z.string().max(4000).optional(),
@@ -35,7 +36,8 @@ export const getAiSuggestion = createServerFn({ method: "POST" })
     const { generateHumanReply } = await import("./ai-reply-engine.server");
     const { refreshContactMemory } = await import("./contact-memory.server");
 
-    const recruiterName = data.teamLeaderName || "Teamleiter";
+    // Der Name steht in der Anweisung an die KI: nur ein kurzer Personenname, keine Sätze oder Zeilen.
+    const recruiterName = cleanPersonName(data.teamLeaderName) || "Teamleiter";
 
     // Stilquelle: wie du selbst schreibst – zuerst an genau diese Person, dann allgemein.
     const [{ data: own }, { data: general }] = await Promise.all([

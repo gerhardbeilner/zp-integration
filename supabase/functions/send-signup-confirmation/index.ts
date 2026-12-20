@@ -32,7 +32,8 @@ const corsHeaders = {
 interface Payload {
   email: string;
   password: string;
-  tenant_id: string;
+  /** Persönliche Einladung; sie bestimmt Firma und E-Mail-Adresse. */
+  invitation_token?: string;
   full_name?: string;
   redirect_to?: string;
 }
@@ -41,10 +42,10 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { email, password, tenant_id, full_name, redirect_to } = (await req.json()) as Payload;
+    const { email, password, invitation_token, full_name, redirect_to } = (await req.json()) as Payload;
 
-    if (!email || !password || !tenant_id) {
-      return json({ error: "Missing required fields: email, password, tenant_id" }, 400);
+    if (!email || !password) {
+      return json({ error: "Missing required fields: email, password" }, 400);
     }
 
     const supabaseAdmin = createClient(
@@ -52,6 +53,22 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
       { auth: { autoRefreshToken: false, persistSession: false } },
     );
+
+    // Ein Konto entsteht hier nur mit persönlicher Einladung. Die Firma kommt aus der Einladung,
+    // nie aus der Anfrage; ohne gültige Einladung gibt es eine einheitliche Antwort.
+    const inviteToken = String(invitation_token ?? "").trim();
+    const { data: invite } = inviteToken
+      ? await supabaseAdmin.from("invitation_tokens").select("email, tenant_id, used").eq("token", inviteToken).maybeSingle()
+      : { data: null };
+    if (
+      !invite || invite.used || !invite.tenant_id ||
+      String(invite.email ?? "").trim().toLowerCase() !== String(email).trim().toLowerCase()
+    ) {
+      return json({
+        error: "Die Registrierung ist nur mit Ihrem persönlichen Einladungslink möglich. Wenn Sie sich bereits beworben haben, melden Sie sich bitte mit den Zugangsdaten aus Ihrer E-Mail an.",
+      }, 403);
+    }
+    const tenant_id = invite.tenant_id as string;
 
     // 1. Tenant + SMTP laden
     const { data: tenant, error: tErr } = await supabaseAdmin

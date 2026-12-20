@@ -15,7 +15,6 @@ const Schema = z.object({
   phone: z.string().trim().max(40).optional().nullable(),
   message: z.string().trim().min(1).max(4000),
   domain: z.string().trim().max(253).optional().nullable(),
-  tenant_id: z.string().uuid().optional().nullable(),
 });
 
 function json(body: unknown, status = 200) {
@@ -55,10 +54,7 @@ export const Route = createFileRoute("/api/public/contact")({
             tenantId = t2?.id ?? null;
           }
         }
-        if (!tenantId && d.tenant_id) {
-          const { data: t3 } = await supabaseAdmin.from("tenants").select("id").eq("id", d.tenant_id).maybeSingle();
-          tenantId = t3?.id ?? null;
-        }
+        // Die Firma ergibt sich nur aus der Website-Domain; eine mitgeschickte Firmen-ID wird nicht übernommen.
 
         const email = d.email.toLowerCase();
         const body = [

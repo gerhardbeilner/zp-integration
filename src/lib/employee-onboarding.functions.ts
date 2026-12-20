@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { escapeLike } from "@/lib/like-escape";
 
 export interface ApplicationPrefill {
   firstName: string | null;
@@ -47,7 +48,7 @@ export const prefillMyProfileFromApplication = createServerFn({ method: "GET" })
       let q = db
         .from("applications")
         .select("first_name, last_name, phone, street, zip_code, city")
-        .ilike("email", email)
+        .ilike("email", escapeLike(email))
         .order("created_at", { ascending: false })
         .limit(1);
       if (prof?.tenant_id) q = q.eq("tenant_id", prof.tenant_id);

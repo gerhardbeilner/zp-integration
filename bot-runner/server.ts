@@ -131,6 +131,15 @@ async function assertPageOk(page: Page, status: number | null, url: string) {
 }
 
 /** Öffnet eine Seite mit mehreren Versuchen (Proxys sind oft langsam/instabil). */
+const MAX_EXTRACT_TEXT = 20_000;
+/** Kurz, und keine Wiederholung auf einer Gruppe, die selbst Wiederholungen enthält (z. B. (a+)+). */
+function isSafeExtractPattern(pattern: string): boolean {
+  if (pattern.length > 300) return false;
+  if (/\((?:[^()\\]|\\.)*[+*}](?:[^()\\]|\\.)*\)\s*(?:[+*]|\{\d+,\d*\})/.test(pattern)) return false;
+  if (/\([^)]*\([^)]*\)[^)]*\)\s*(?:[+*]|\{\d+,\d*\})/.test(pattern)) return false;
+  try { new RegExp(pattern, "i"); return true; } catch { return false; }
+}
+
 async function gotoWithRetry(page: Page, url: string, timeout: number, onLog: (m: string) => Promise<void>) {
   const attempts = Number(process.env.GOTO_RETRIES ?? 3);
   let lastErr: any;
@@ -649,7 +658,10 @@ async function runSteps(page: Page, run: Run, steps: Step[]) {
             ? await page.locator(selector).first().innerText({ timeout })
             : await page.locator("body").innerText({ timeout });
           const pattern = step.pattern || step.value || "(?:Vorgangsnummer|Antragsnummer|Referenznummer|TID)\\s*[:#-]?\\s*([A-Z0-9][A-Z0-9./_-]{4,})";
-          const match = source.match(new RegExp(pattern, "i"));
+          // Fremde Seiten liefern den Text: Länge begrenzen und nur einfache Muster zulassen,
+          // damit eine präparierte Seite den Bot nicht blockieren kann.
+          if (!isSafeExtractPattern(pattern)) throw new Error("Suchmuster nicht erlaubt (zu lang oder verschachtelte Wiederholungen).");
+          const match = source.slice(0, MAX_EXTRACT_TEXT).match(new RegExp(pattern, "i"));
           const caseNumber = String(match?.[1] ?? match?.[0] ?? "").trim();
           if (!caseNumber) {
             const buf = await page.screenshot({ fullPage: false });

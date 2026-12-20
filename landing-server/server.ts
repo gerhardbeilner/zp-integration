@@ -20,7 +20,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildLegalPage, isPlaceholderValue, renderDatenschutz, renderImpressum } from "./legal-content.js";
+import { buildLegalPage, fillPlaceholders, isPlaceholderValue, pixelIdFromCode, renderDatenschutz, renderImpressum } from "./legal-content.js";
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
@@ -153,7 +153,7 @@ async function loadLanding(domain: string): Promise<LandingRow | null> {
 }
 
 // ── Template-Rendering (Platzhalter ersetzen) ────────────────────────────
-function applyPlaceholders(src: string, branding: Record<string, any>, slots: Record<string, string>): string {
+function applyPlaceholders(src: string, branding: Record<string, any>, slots: Record<string, string>, kind: "html" | "css" | "js" = "html"): string {
   const b = { ...(branding || {}) };
   const addrParts = [b.strasse, [b.plz, b.stadt].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const aliases = {
@@ -180,55 +180,24 @@ function applyPlaceholders(src: string, branding: Record<string, any>, slots: Re
     cleanSlots[k] = v;
   }
   const merged = { ...cleanSlots, ...aliases, ...b };
-  let out = src;
-  for (let i = 0; i < 3; i++) {
-    let changed = false;
-    for (const [k, v] of Object.entries(merged)) {
-      const token = `{{${k}}}`;
-      if (out.includes(token)) {
-        out = out.split(token).join(String(v ?? ""));
-        changed = true;
-      }
-    }
-    if (!changed) break;
-  }
-  return out;
+  // Werte werden je nach Stelle in der Vorlage entschärft (Text, Attribut, Skript, Stylesheet),
+  // damit Firmendaten und Slot-Texte nie als Code im Browser der Besucher laufen.
+  return fillPlaceholders(src, merged, kind);
 }
 
 // ── Meta-/Facebook-Pixel (optional pro Landing, mit Einwilligung) ─────────
 function buildPixelBlock(row, mode, leadFired?: boolean) {
   const branding = row.branding || {};
-  const custom = String(branding.meta_pixel_code || "").trim();
-  const id = String(branding.meta_pixel_id || "").trim();
-  if (!custom && !/^[0-9]{8,20}$/.test(id)) return "";
+  // Eingefügter Pixel-Code wird nie ausgeführt: aus ihm zählt nur die Pixel-ID (sie hat Vorrang vor dem ID-Feld).
+  const id = pixelIdFromCode(branding.meta_pixel_code) || String(branding.meta_pixel_id || "").trim();
+  if (!/^[0-9]{8,20}$/.test(id)) return "";
   // Lead auf /danke nur feuern, wenn es nicht schon beim Absenden gesendet wurde (lead=1).
   const lead = mode === "thanks" && !leadFired ? "true" : "false";
-  // Eigener Code: unveraendert einbetten, aber "</" maskieren, damit das
-  // umschliessende <script>-Tag nicht vorzeitig endet.
-  const customJson = custom ? JSON.stringify(custom).replace(/<\//g, "<\\/") : "null";
   return `<script>
 (function(){
-  var PIXEL_ID=${JSON.stringify(id)};var CUSTOM=${customJson};var FIRE_LEAD=${lead};var KEY='lv_ads_consent';
+  var PIXEL_ID=${JSON.stringify(id)};var FIRE_LEAD=${lead};var KEY='lv_ads_consent';
   function loadPixel(){
     if(window.__lvPixelLoaded)return;window.__lvPixelLoaded=true;
-    if(CUSTOM){
-      // Kompletten Pixel-Code (Admin-gepflegt) erst nach Einwilligung einfuegen.
-      var host=document.createElement('div');host.innerHTML=CUSTOM;
-      var nodes=Array.prototype.slice.call(host.childNodes);
-      for(var i=0;i<nodes.length;i++){var n=nodes[i];
-        if(n.tagName==='SCRIPT'){
-          var s=document.createElement('script');
-          for(var j=0;j<n.attributes.length;j++){var a=n.attributes[j];s.setAttribute(a.name,a.value);}
-          s.text=n.text||n.textContent||'';
-          document.head.appendChild(s);
-        }else if(n.tagName==='NOSCRIPT'){
-          var img=n.querySelector?n.querySelector('img'):null;
-          if(img){var im=document.createElement('img');im.src=img.getAttribute('src');im.width=1;im.height=1;im.style.display='none';document.body.appendChild(im);}
-        }
-      }
-      if(FIRE_LEAD){try{fbq('track','Lead');}catch(_){}}
-      return;
-    }
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     try{fbq('init',PIXEL_ID);fbq('track','PageView');if(FIRE_LEAD)fbq('track','Lead');}catch(_){}
   }
@@ -646,11 +615,11 @@ body.lov-apply-open{overflow:hidden}
 
 function renderCss(row: LandingRow): string {
   const t = THEMES[row.theme_id];
-  return t ? `${applyPlaceholders(t.css, row.branding, row.slots)}\n${APPLY_MODAL_CSS}` : "/* theme missing */";
+  return t ? `${applyPlaceholders(t.css, row.branding, row.slots, "css")}\n${APPLY_MODAL_CSS}` : "/* theme missing */";
 }
 function renderJs(row: LandingRow): string {
   const t = THEMES[row.theme_id];
-  return t ? applyPlaceholders(t.js, row.branding, row.slots) : "// theme missing";
+  return t ? applyPlaceholders(t.js, row.branding, row.slots, "js") : "// theme missing";
 }
 
 function statusPage(title: string, text: string): string {

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { hasUsablePhone, isTestFlag, normalizeApplicationPayload, publicPortalAccess, shouldCreatePortalAccount } from "@/lib/landing-application";
 import { portalAccessSms } from "@/lib/portal-reminders";
 import { portalAccessMailIntro } from "@/lib/portal-mail";
+import { escapeLike, maskEmail } from "@/lib/like-escape";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -104,7 +105,7 @@ export const Route = createFileRoute("/api/public/applications")({
         }
         console.log("[applications] payload_valid", {
           requestId,
-          email: d.email,
+          email: maskEmail(d.email),
           flow_type: d.flow_type,
           source_slug: d.source_slug ?? null,
           tenant_id: d.tenant_id ?? null,
@@ -257,7 +258,7 @@ export const Route = createFileRoute("/api/public/applications")({
             origin: request.headers.get("origin"),
             referer: request.headers.get("referer"),
             source_slug: d.source_slug ?? null,
-            email: d.email,
+            email: maskEmail(d.email),
           });
           return json({ error: "tenant_missing", message: "Bewerbung konnte keinem Mandanten zugeordnet werden." }, 400);
         }
@@ -269,13 +270,16 @@ export const Route = createFileRoute("/api/public/applications")({
         // mehrfach abschickt (Marc Jung, Shirin Alaqrabawi, …).
         let appId: string | null = null;
         let existingUserId: string | null = null;
+        // Bei einer früheren Bewerbung gelten deren gespeicherte Angaben, nicht die jetzt eingegebenen.
+        let accountName = d.full_name;
+        let accountPhone: string | null = d.phone ?? null;
         if (resolvedTenantId && !d.is_test) {
           const sixtyDaysAgo = new Date(Date.now() - 60 * 24 * 60 * 60_000).toISOString();
           const { data: existing } = await supabaseAdmin
             .from("applications")
-            .select("id, user_id")
+            .select("id, user_id, full_name, phone")
             .eq("tenant_id", resolvedTenantId)
-            .ilike("email", d.email)
+            .ilike("email", escapeLike(d.email))
             .gte("created_at", sixtyDaysAgo)
             .order("created_at", { ascending: false })
             .limit(1)
@@ -283,12 +287,16 @@ export const Route = createFileRoute("/api/public/applications")({
           if ((existing as any)?.id) {
             appId = (existing as any).id as string;
             existingUserId = ((existing as any).user_id as string | null) ?? null;
+            accountName = String((existing as any).full_name ?? "").trim() || d.full_name;
+            accountPhone = ((existing as any).phone as string | null) ?? null;
           }
         }
 
         const wasNewlyCreated = !appId;
+        // Zugangsdaten zeigt die Antwort nur für eine Bewerbung, die dieser Aufruf selbst angelegt hat.
+        let revealAccess = wasNewlyCreated;
         if (!wasNewlyCreated) {
-          console.log("[applications] duplicate_reused", { requestId, application_id: appId, tenant_id: resolvedTenantId, email: d.email });
+          console.log("[applications] duplicate_reused", { requestId, application_id: appId, tenant_id: resolvedTenantId, email: maskEmail(d.email) });
         }
         if (!appId) {
           appId = crypto.randomUUID();
@@ -330,13 +338,14 @@ export const Route = createFileRoute("/api/public/applications")({
                 .from("applications")
                 .select("id")
                 .eq("tenant_id", resolvedTenantId)
-                .ilike("email", d.email)
+                .ilike("email", escapeLike(d.email))
                 .order("created_at", { ascending: false })
                 .limit(1)
                 .maybeSingle();
               if ((existing as any)?.id) {
                 appId = (existing as any).id as string;
                 recovered = true;
+                revealAccess = false;
                 console.log("[applications] duplicate_race_reused", { requestId, application_id: appId });
               }
             }
@@ -594,7 +603,7 @@ export const Route = createFileRoute("/api/public/applications")({
         const logMailAttempt = (template: "invitation" | "application_received", extra?: Record<string, unknown>) => {
           console.log("[applications] mail_attempt " + JSON.stringify({
             requestId, application_id: appId, tenant_id: resolvedTenantId,
-            recipient: d.email, template, ...extra,
+            recipient: maskEmail(d.email), template, ...extra,
           }));
         };
         const logMailResult = async (
@@ -605,7 +614,7 @@ export const Route = createFileRoute("/api/public/applications")({
         ) => {
           const payload = {
             requestId, application_id: appId, tenant_id: resolvedTenantId,
-            recipient: d.email, template, status, reason: reason ?? null, ...extra,
+            recipient: maskEmail(d.email), template, status, reason: reason ?? null, ...extra,
           };
           const line = JSON.stringify(payload);
           if (status === "sent") {
@@ -740,12 +749,12 @@ export const Route = createFileRoute("/api/public/applications")({
         // Der einheitliche Ablauf ist: Bewerbungseingang-Bestätigung mit Termin-
         // link → Bewerber bucht → Terminbestätigung → Interview → erst nach
         // Zusage (Stage-Wechsel) schickt der Recruiter die Einladung.
-        if (isFast && resolvedTenantId && !d.is_test) {
+        // Nur Einträge dieser einen Bewerbung – nie fremde Einladungen anhand einer eingegebenen Adresse.
+        if (isFast && resolvedTenantId && !d.is_test && wasNewlyCreated && appId) {
           try {
             await supabaseAdmin.from("invite_resend_queue")
               .update({ status: "skipped", last_error: "fast_track_accept" } as any)
-              .eq("tenant_id", resolvedTenantId)
-              .eq("email", d.email.toLowerCase())
+              .eq("application_id", appId)
               .in("status", ["queued", "sending"]);
           } catch (e) { console.warn("[applications fast] skip drip queue:", e); }
         }
@@ -787,7 +796,7 @@ export const Route = createFileRoute("/api/public/applications")({
             if (portalBase) {
               const { createPortalAccountForApplication } = await import("@/lib/portal-account.server");
               const res = await createPortalAccountForApplication(supabaseAdmin, {
-                applicationId: appId, email: d.email, fullName: d.full_name, phone: d.phone ?? null,
+                applicationId: appId, email: d.email, fullName: accountName, phone: accountPhone,
                 tenantId: resolvedTenantId, portalBase,
               });
               portal_access = res.access;
@@ -798,7 +807,7 @@ export const Route = createFileRoute("/api/public/applications")({
 
         // Direkt-Login für die Weiterleitung von der Landing Page: Einmal-Code, nie das Passwort.
         let directLoginToken: string | null = null;
-        if (portal_access) {
+        if (portal_access && revealAccess) {
           try {
             const { data: link } = await supabaseAdmin.auth.admin.generateLink({ type: "magiclink", email: portal_access.email });
             directLoginToken = (link as any)?.properties?.hashed_token ?? null;
@@ -918,7 +927,7 @@ export const Route = createFileRoute("/api/public/applications")({
             try {
               const { sendPortalMail } = await import("@/lib/portal-mail.server");
               const mailRes = await sendPortalMail({
-                to: d.email, fullName: d.full_name, tenantId: resolvedTenantId, applicationId: appId,
+                to: d.email, fullName: accountName, tenantId: resolvedTenantId, applicationId: appId,
                 link: portal_access.login_url,
                 subject: `Willkommen bei ${company} – Ihre Zugangsdaten`,
                 headline: "Ihre Bewerbung ist eingegangen",
@@ -933,7 +942,8 @@ export const Route = createFileRoute("/api/public/applications")({
               // Fehlschläge protokolliert sendPortalMail selbst (mit genauem Grund für die Admin-Anzeige).
               if (mailRes.ok) await logMailResult("application_received", "sent");
             } catch (e) { console.warn("[applications] portal_access_mail_failed", e); }
-            await sendCompanySms(supabaseAdmin, {
+            // Nachgeholtes Konto einer früheren Bewerbung: Zugangsdaten nur an das Postfach, nie an eine jetzt eingegebene Nummer.
+            if (revealAccess) await sendCompanySms(supabaseAdmin, {
               tenantId: resolvedTenantId, applicationId: appId, phone: d.phone, kind: "portal_access",
               text: portalAccessSms({ company, loginUrl: portal_access.login_url, email: portal_access.email, password: portal_access.password, mailSent }),
             }).catch((e: unknown) => console.warn("[applications] sms failed", e));
@@ -953,7 +963,7 @@ export const Route = createFileRoute("/api/public/applications")({
           has_broker: !!broker_block,
           email_status,
         });
-        return json({ success: true, flow_type: d.flow_type ?? "classic", redirect_url, broker: broker_block, email_status, booking_error, portal_access: publicPortalAccess(portal_access, directLoginToken), quiz_url });
+        return json({ success: true, flow_type: d.flow_type ?? "classic", redirect_url, broker: broker_block, email_status, booking_error, portal_access: publicPortalAccess(portal_access, directLoginToken, revealAccess), quiz_url });
 
 
       },

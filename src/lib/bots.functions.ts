@@ -20,7 +20,7 @@ const StepSchema = z.object({
   ]),
   selector: z.string().max(400).optional(),
   value: z.string().max(1000).optional(),
-  pattern: z.string().max(1000).optional(),
+  pattern: z.string().max(300).optional(),
   label: z.string().max(160).optional(),
   optional: z.boolean().optional(),
   timeout: z.number().int().min(500).max(120000).optional(),
