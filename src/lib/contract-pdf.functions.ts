@@ -200,6 +200,8 @@ export const generateContractPdf = createServerFn({ method: "POST" })
         continue;
       }
       const isHeading = /^§\s?\d+/.test(line) || /^ARBEITSVERTRAG/i.test(line);
+      // Überschriften nicht allein am Seitenende; Absatzabstände bleiben aus der Vorlage erhalten.
+      if (isHeading) ensureSpace(54);
       drawParagraph(line, { bold: isHeading, size: isHeading ? 11 : fontSize });
     }
 

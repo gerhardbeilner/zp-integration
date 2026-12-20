@@ -6,6 +6,7 @@ import { FileText, RotateCcw, Save } from "lucide-react";
 import { loadStandardContracts, resetStandardContract, saveStandardContract } from "@/lib/standard-contracts.functions";
 import { checkStandardContract, CONTRACT_PLACEHOLDERS, EMPLOYMENT_TYPES, resolveStandardTemplate, type EmploymentType } from "@/lib/contract-templates";
 import { replacePlaceholders } from "@/lib/contract-utils";
+import { ContractDocument } from "@/components/ContractDocument";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -105,7 +106,7 @@ export function StandardContractsCard() {
                   <SelectContent>{companies.map((c) => <SelectItem key={c.id} value={c.id}>{c.name || "Ohne Namen"}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div data-testid="contract-preview" className="h-[60vh] min-h-80 overflow-y-auto rounded-md border border-border bg-muted/30 p-4 text-sm leading-relaxed whitespace-pre-wrap break-words">{preview}</div>
+              <div data-testid="contract-preview" className="h-[60vh] min-h-80 overflow-y-auto rounded-md border border-border bg-card p-5 sm:p-8"><ContractDocument content={preview} /></div>
             </div>
           </div>
           <div className="space-y-2">

@@ -247,6 +247,7 @@ export const buildPostfachContractPdf = createServerFn({ method: "POST" })
       const line = rawLine.trimEnd();
       if (!line) { y -= 7; continue; }
       const isHeading = /^§\s?\d+/.test(line) || /^ARBEITSVERTRAG/i.test(line);
+      if (isHeading && y - 54 < 55) { page = pdf.addPage([pageWidth, pageHeight]); y = pageHeight - 50; }
       const useFont = isHeading ? fontBold : font;
       const size = isHeading ? 11 : 10;
       const lh = size + 4;

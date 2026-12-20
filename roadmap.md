@@ -44,3 +44,12 @@
 - [ ] Nach dem Deploy Testbewerbung und Landing Pages prüfen (Pixel, Darstellung) — Aufgabe des Inhabers.
 - [ ] Leads aus Meta/Indeed per Datei importieren (vom Inhaber gewählter Weg) — Import ist vorhanden, Aufgabe des Inhabers.
 - [ ] Aufträge und Teamleiter-Bild hinterlegen — Aufgabe des Inhabers.
+
+# Standardverträge überarbeiten
+
+- [x] Hochgeladene Vorlage als gemeinsame Basis für Minijob, Teilzeit und Vollzeit mit Prozessoptimierung und klaren Absätzen überarbeitet.
+- [x] Lesbare Vertragsanzeige auf 390/1280 px geprüft; PDF-Absätze erhalten und Seitenwechsel vor Überschriften ergänzt. Unterschriebene und individuelle Texte bleiben unverändert; echter PDF-Download wartet auf Serverzugang.
+- [x] Neue Standardtexte für den nächsten Server-Deploy vorbereitet; 33 Vertragstests bestanden, Übernahme zweimal in isolierter Datenbank getestet. Unabhängige Prüfung ohne Funde; gesamter Lauf 423 bestanden, 3 bekannte Fehlschläge in separaten Server-Testgruppen.
+- [x] Vergütung bestätigt: bestehende Gehälter und Wochenstunden bleiben erhalten.
+
+- [ ] Neue Standardverträge auf dem eigenen Server ausliefern und arbeitsrechtlich vor Verwendung prüfen — wartet auf den Inhaber.

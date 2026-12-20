@@ -1,87 +1,159 @@
-ARBEITSVERTRAG für Vollzeitbeschäftigung
-zwischen
+ARBEITSVERTRAG
+Vollzeit · Digitale Prozessoptimierung im Homeoffice
+
+Der Vertrag wird geschlossen zwischen:
 
 {{company_name}}
 {{company_address}}
+vertreten durch {{company_ceo_name}}
 
-vertreten durch den Geschäftsführer {{company_ceo_name}}
-– nachfolgend „Arbeitgeber“ –
+– nachfolgend „Arbeitgeber“ genannt –
 
 und
 
 {{first_name}} {{last_name}}
 {{address}}
-– nachfolgend „Arbeitnehmer“ –
-wird folgender Arbeitsvertrag geschlossen:
 
-§ 1 Beginn, Dauer und Beschäftigungsart
+– nachfolgend „Arbeitnehmer“ genannt –
+
+Die Vertragsparteien vereinbaren Folgendes:
+
+
+§ 1 Beginn und Dauer des Arbeitsverhältnisses
+
 Das Arbeitsverhältnis beginnt am {{start_date}} und wird auf unbestimmte Zeit geschlossen.
-Die ersten sechs Monate gelten als Probezeit im Sinne von § 622 Abs. 3 BGB.
-Die Beschäftigung erfolgt im Rahmen einer Vollzeitbeschäftigung gemäß § 4.
-§ 2 Tätigkeit
-Der Arbeitnehmer wird als Studienmitarbeiter (m/w/d) im Bereich Sicherheits- und Qualitätsanalysen für digitale Anwendungen eingesetzt.
-Die Tätigkeit umfasst insbesondere die Durchführung standardisierter digitaler Studien im Auftrag von Anwendungsentwicklern (App- und Web-Anwendungen), das Testen von Registrierungs-, Login- und sonstigen Nutzerprozessen in Test- bzw. Demo-Umgebungen, die Prüfung von Funktionen innerhalb von Apps oder Webanwendungen, die Bewertung von Benutzerführung, Performance und Reaktionszeiten, die Dokumentation von Auffälligkeiten, Fehlern und Optimierungspotenzialen sowie die Erstellung strukturierter Kurzberichte.
-Der Arbeitnehmer ist verpflichtet, die ihm übertragenen Aufgaben sorgfältig, gewissenhaft und entsprechend den Vorgaben des Arbeitgebers auszuführen. Der Arbeitgeber behält sich vor, dem Arbeitnehmer im Rahmen seines Weisungsrechts (§ 106 GewO) auch andere, gleichwertige Tätigkeiten zuzuweisen.
-Bei der Bearbeitung von Aufträgen verwendet der Arbeitnehmer ausschließlich die hierfür vom Arbeitgeber bereitgestellten Test- bzw. Demo-Zugänge. Die Verwendung eigener oder fremder personenbezogener Konten oder Zahlungsmittel im Rahmen der Tätigkeit ist nicht gestattet.
-§ 3 Arbeitsort
-Die Tätigkeit erfolgt überwiegend im Homeoffice des Arbeitnehmers; sie kann bei Bedarf und nach Absprache teilweise in den Geschäftsräumen des Arbeitgebers erfolgen.
-Der Arbeitnehmer hat sicherzustellen, dass seine Arbeitsumgebung die Anforderungen an Datenschutz und Vertraulichkeit erfüllt (vgl. § 12).
-Ein Anspruch auf einen festen Arbeitsplatz in den Geschäftsräumen des Arbeitgebers besteht nicht; eine entsprechende Nutzung erfolgt nur nach vorheriger Vereinbarung.
-§ 4 Arbeitszeit
-Die regelmäßige wöchentliche Arbeitszeit beträgt {{weekly_hours}} Stunden (Vollzeit, regelmäßig 40 Stunden).
-Die Arbeitszeit kann flexibel im Zeitraum Montag bis Freitag zwischen 08:00 und 20:00 Uhr erbracht werden, sofern betriebliche Erfordernisse dies zulassen. Die konkrete Einteilung erfolgt in Abstimmung mit dem Arbeitgeber.
-Der Arbeitgeber ist bemüht, dem Arbeitnehmer kontinuierlich Aufträge zur Bearbeitung zur Verfügung zu stellen.
-Der Arbeitnehmer ist verpflichtet, Beginn, Ende und Dauer seiner täglichen Arbeitszeit vollständig und wahrheitsgemäß zu dokumentieren.
-Mehrarbeit (Überstunden) ist nur nach vorheriger Anweisung oder Genehmigung durch den Arbeitgeber zu leisten. Angeordnete und geleistete Überstunden werden gesondert vergütet oder nach Absprache durch Freizeitausgleich abgegolten.
-§ 5 Vergütung
-Der Arbeitnehmer erhält für seine Tätigkeit gemäß § 2 eine monatliche Grundvergütung in Höhe von {{monthly_salary}} brutto („Grundvergütung“). Die Grundvergütung wird unabhängig von der Anzahl der im jeweiligen Monat zugewiesenen Aufträge gezahlt und gewährleistet dem Arbeitnehmer ein verlässliches monatliches Einkommen zur Bestreitung seines laufenden Lebensunterhalts (z. B. Miete und sonstige regelmäßige Ausgaben).
-Zusätzlich zur Grundvergütung erhält der Arbeitnehmer für jeden vollständig und ordnungsgemäß abgeschlossenen Auftrag (Studie/Test gemäß § 2) eine leistungsbezogene Zusatzvergütung in Höhe von 7,00 € bis 60,00 € brutto je Auftrag („Auftragsvergütung“). Die Höhe der Auftragsvergütung richtet sich nach Umfang, Komplexität und Bearbeitungsdauer des jeweiligen Auftrags und wird dem Arbeitnehmer vor Übernahme des Auftrags mitgeteilt.
-Grundvergütung und Auftragsvergütung werden gemeinsam zum letzten Bankarbeitstag des jeweiligen Monats für die im Vormonat erbrachten Leistungen auf das vom Arbeitnehmer benannte Konto überwiesen. Der Arbeitgeber stellt dem Arbeitnehmer hierzu eine monatliche Abrechnung über die Anzahl und Vergütung der abgeschlossenen Aufträge zur Verfügung.
-Die Gesamtvergütung (Grundvergütung zuzüglich Auftragsvergütung) erfolgt unter Beachtung des jeweils geltenden gesetzlichen Mindestlohns nach dem Mindestlohngesetz (MiLoG), bezogen auf die nach § 4 dokumentierte Arbeitszeit.
-§ 6 Sonderzahlung (13. Monatsgehalt)
-Der Arbeitnehmer erhält ein 13. Monatsgehalt in Form eines Weihnachtsgeldes in Höhe der durchschnittlichen monatlichen Grundvergütung der letzten zwölf Monate vor Auszahlung.
-Voraussetzung ist ein zum 30.11. des jeweiligen Jahres bestehendes und ungekündigtes Arbeitsverhältnis. Bei unterjährigem Eintritt erfolgt eine zeitanteilige Gewährung entsprechend der Beschäftigungsdauer im jeweiligen Kalenderjahr.
-Die Zahlung erfolgt freiwillig. Auch bei wiederholter Zahlung entsteht kein Rechtsanspruch für die Zukunft; ein etwaiger Vorbehalt wird bei jeder Auszahlung gesondert erklärt.
-§ 7 Urlaub
-Der Arbeitnehmer hat bei einer 5-Tage-Woche Anspruch auf 30 Arbeitstage Erholungsurlaub pro Kalenderjahr. Bei einer abweichenden Verteilung der Arbeitszeit auf die Wochentage wird der Urlaubsanspruch entsprechend umgerechnet.
-Der Urlaub ist unter Berücksichtigung der betrieblichen Erfordernisse rechtzeitig zu beantragen und vom Arbeitgeber zu genehmigen.
-Resturlaub ist grundsätzlich bis zum 31. März des Folgejahres zu nehmen; im Übrigen gelten die gesetzlichen Verfallregelungen.
-§ 8 Arbeitsmittel
-Der Arbeitgeber stellt dem Arbeitnehmer für die Dauer des Arbeitsverhältnisses einen Firmenlaptop sowie ein Firmen-Smartphone zur Verfügung.
-Die Arbeitsmittel bleiben Eigentum des Arbeitgebers und dürfen ausschließlich zu dienstlichen Zwecken genutzt werden. Der Arbeitnehmer verpflichtet sich, die Arbeitsmittel sorgfältig zu behandeln und vor dem Zugriff Dritter zu schützen.
-Bei Verlust, Diebstahl oder Beschädigung ist der Arbeitgeber unverzüglich zu informieren. Bei Beendigung des Arbeitsverhältnisses sind alle überlassenen Arbeitsmittel sowie sämtliche Zugangsdaten unverzüglich, spätestens zum letzten Arbeitstag, zurückzugeben.
-§ 9 Zusätzliche freiwillige Leistung
-Der Arbeitgeber gewährt dem Arbeitnehmer eine freiwillige Zusatzleistung in Höhe von 50,00 € pro Quartal (max. 200,00 € pro Kalenderjahr), zahlbar jeweils im März, Juni, September und Dezember.
-Die steuer- und sozialversicherungsrechtliche Behandlung dieser Leistung richtet sich nach den jeweils geltenden gesetzlichen Bestimmungen und wird über die Lohnabrechnung des Arbeitnehmers entsprechend berücksichtigt.
-§ 10 Nebentätigkeit
-Nebentätigkeiten sind zulässig, soweit hierdurch keine berechtigten Interessen des Arbeitgebers beeinträchtigt und die gesetzlichen Höchstarbeitszeiten nicht überschritten werden.
-Eine Tätigkeit für Unternehmen, die mit dem Arbeitgeber im Wettbewerb stehen oder dessen Auftraggeber sind, ist unzulässig.
-Jede entgeltliche Nebentätigkeit ist dem Arbeitgeber vor ihrer Aufnahme schriftlich anzuzeigen.
-§ 11 Arbeitsverhinderung und Krankheit
-Jede Arbeitsverhinderung und deren voraussichtliche Dauer sind dem Arbeitgeber unverzüglich, spätestens am ersten Tag der Verhinderung, mitzuteilen.
-Eine ärztliche Bescheinigung über die Arbeitsunfähigkeit und deren voraussichtliche Dauer ist spätestens am vierten Kalendertag der Arbeitsunfähigkeit vorzulegen. Der Arbeitgeber ist berechtigt, die Vorlage der Bescheinigung bereits früher zu verlangen.
-Im Übrigen gelten die gesetzlichen Bestimmungen, insbesondere des Entgeltfortzahlungsgesetzes (EFZG).
-§ 12 Datenschutz und Verschwiegenheit
-Der Arbeitnehmer verpflichtet sich, die Bestimmungen der Datenschutz-Grundverordnung (DSGVO) und des Bundesdatenschutzgesetzes (BDSG) bei der Erfüllung seiner Aufgaben einzuhalten.
-Über alle betrieblichen und geschäftlichen Angelegenheiten, insbesondere über Geschäfts- und Betriebsgeheimnisse des Arbeitgebers sowie dessen Auftraggeber, ist Verschwiegenheit zu bewahren. Diese Verpflichtung gilt auch über die Beendigung des Arbeitsverhältnisses hinaus fort.
-§ 13 Leistungs- und Verhaltenspflichten
-Der Arbeitnehmer verpflichtet sich zu einer ordnungsgemäßen und qualitativ einwandfreien Durchführung der ihm übertragenen Aufgaben gemäß § 2.
-Wiederholte erhebliche Pflichtverletzungen oder eine dauerhaft unzureichende Arbeitsqualität können arbeitsrechtliche Maßnahmen nach sich ziehen, bis hin zur Abmahnung und – bei entsprechender Schwere – zur Kündigung des Arbeitsverhältnisses.
-§ 14 Probezeit und Kündigung
-Während der Probezeit (§ 1) kann das Arbeitsverhältnis von beiden Seiten mit einer Frist von zwei Wochen ohne Angabe von Gründen gekündigt werden (§ 622 Abs. 3 BGB).
-Nach Ablauf der Probezeit gelten die gesetzlichen Kündigungsfristen gemäß § 622 BGB.
-Jede Kündigung bedarf zu ihrer Wirksamkeit der Schriftform (§ 623 BGB); die elektronische Form ist ausgeschlossen.
-§ 15 Haftung
-Der Arbeitnehmer haftet für Schäden, die er in Ausübung seiner beruflichen Tätigkeit verursacht, nur im Rahmen der von der Rechtsprechung entwickelten Grundsätze zur Arbeitnehmerhaftung.
-Bei leichter Fahrlässigkeit ist die Haftung des Arbeitnehmers ausgeschlossen. Bei mittlerer Fahrlässigkeit erfolgt eine Schadensteilung zwischen Arbeitgeber und Arbeitnehmer entsprechend den Umständen des Einzelfalls. Bei grober Fahrlässigkeit und Vorsatz haftet der Arbeitnehmer grundsätzlich in vollem Umfang.
-§ 16 Sozialversicherung
-Die Anmeldung des Arbeitnehmers zur Sozialversicherung erfolgt durch den Arbeitgeber entsprechend der vereinbarten Vollzeitbeschäftigung nach den gesetzlichen Vorschriften.
-§ 17 Schlussbestimmungen
-Änderungen und Ergänzungen dieses Vertrages bedürfen zu ihrer Wirksamkeit der Schriftform. Dies gilt auch für eine Änderung oder Aufhebung dieses Schriftformerfordernisses selbst.
-Sollten einzelne Bestimmungen dieses Vertrages unwirksam sein oder werden, bleibt die Wirksamkeit der übrigen Bestimmungen hiervon unberührt. Die Parteien verpflichten sich, die unwirksame Bestimmung durch eine wirksame Regelung zu ersetzen, die dem wirtschaftlichen Zweck der unwirksamen Bestimmung möglichst nahekommt.
-Es gilt das Recht der Bundesrepublik Deutschland. Gerichtsstand für alle Streitigkeiten aus oder im Zusammenhang mit diesem Vertrag ist, soweit gesetzlich zulässig, der Sitz des Arbeitgebers.
-Ort, Datum: {{date}}
+
+Das Arbeitsverhältnis wird als sozialversicherungspflichtige Vollzeitbeschäftigung geführt.
+
+
+§ 2 Probezeit, Tätigkeit und Arbeitsort
+
+Die ersten sechs Monate gelten als Probezeit. Während der Probezeit kann das Arbeitsverhältnis von beiden Seiten mit einer Frist von zwei Wochen gekündigt werden.
+
+Der Arbeitnehmer wird als Mitarbeiter für digitale Prozessoptimierung (m/w/d) im Homeoffice eingestellt.
+
+Zu den Aufgaben gehören insbesondere:
+
+– Prüfung und Analyse digitaler Abläufe, Anwendungen und Benutzerprozesse;
+– Durchführung beauftragter digitaler Studien und Qualitätsprüfungen;
+– Dokumentation von Ergebnissen, Auffälligkeiten und Verbesserungsmöglichkeiten;
+– Erstellung strukturierter Berichte, Fragebögen und Feedbackdokumentationen;
+– Unterstützung bei der Verbesserung von Benutzerfreundlichkeit, Prozessqualität und Sicherheit.
+
+Die Bezeichnung „Prozessoptimierung“ umfasst auch das praktische Prüfen und Testen digitaler Anwendungen. Die konkreten Aufgaben und Anforderungen ergeben sich aus der jeweiligen Auftragsbeschreibung.
+
+Die Verwendung eigener oder fremder personenbezogener Konten, Ausweisdokumente oder Zahlungsmittel im Rahmen der Tätigkeit ist nicht gestattet. Es werden ausschließlich vom Arbeitgeber bereitgestellte Test-, Demo- oder Sandbox-Zugänge verwendet.
+
+Der Arbeitnehmer führt die übertragenen Aufgaben sorgfältig und entsprechend den Vorgaben des Arbeitgebers aus. Andere gleichwertige und zumutbare Tätigkeiten können im Rahmen des gesetzlichen Weisungsrechts übertragen werden.
+
+Die Tätigkeit erfolgt grundsätzlich im Homeoffice an der vereinbarten Wohnanschrift. Änderungen des Arbeitsortes sind vorher abzustimmen. Die Arbeitsumgebung muss Vertraulichkeit, Datenschutz und störungsfreies Arbeiten ermöglichen.
+
+
+§ 3 Arbeitsvergütung und Sozialversicherung
+
+Der Arbeitnehmer erhält eine monatliche Grundvergütung in Höhe von {{monthly_salary}} brutto für die vereinbarte Arbeitszeit. Diese ist unabhängig von der Anzahl zugewiesener oder abgeschlossener Aufträge geschuldet.
+
+Zusätzlich zur Grundvergütung erhält der Arbeitnehmer für jeden vollständig und ordnungsgemäß abgeschlossenen Auftrag eine auftragsbezogene Zusatzvergütung von 7,00 € bis 60,00 € brutto. Umfang, Anforderungen und Vergütung werden vor Übernahme des jeweiligen Auftrags mitgeteilt.
+
+Grundvergütung und Auftragsvergütung werden gemeinsam zum letzten Bankarbeitstag des jeweiligen Monats für die im Vormonat erbrachten Leistungen auf das vom Arbeitnehmer benannte Konto überwiesen. Der Arbeitnehmer erhält eine Lohnabrechnung.
+
+Für jede tatsächlich geleistete Arbeitsstunde ist mindestens der jeweils geltende gesetzliche Mindestlohn zu gewährleisten.
+
+Der Arbeitnehmer erhält ein 13. Monatsgehalt in Form eines Weihnachtsgeldes in Höhe der durchschnittlichen monatlichen Grundvergütung der letzten zwölf Monate vor Auszahlung. Bei unterjährigem Eintritt erfolgt die Zahlung zeitanteilig. Gesetzlich geschützte Ansprüche bleiben unberührt.
+
+Zusätzlich erhält der Arbeitnehmer eine Zusatzleistung von 50,00 € pro Quartal (max. 200,00 € pro Kalenderjahr), zahlbar im März, Juni, September und Dezember. Die steuer- und sozialversicherungsrechtliche Behandlung erfolgt über die Lohnabrechnung.
+
+Bereits entstandene Vergütungsansprüche werden nicht allein zur Einhaltung einer Verdienstgrenze in einen späteren Monat verschoben. Gesetzliche Ansprüche, insbesondere auf Mindestlohn und Entgeltfortzahlung, bleiben unberührt.
+
+Der Arbeitgeber meldet die Vollzeitbeschäftigung bei den zuständigen Sozialversicherungsträgern an. Die Beiträge werden nach den gesetzlichen Vorschriften über die Lohnabrechnung abgeführt.
+
+
+§ 4 Arbeitszeit und Auftragsbearbeitung
+
+Die regelmäßige wöchentliche Arbeitszeit beträgt {{weekly_hours}} Stunden. Die konkrete Einteilung erfolgt in Abstimmung mit dem Arbeitgeber. Soweit betriebliche Erfordernisse dies zulassen, kann die Tätigkeit flexibel von Montag bis Freitag zwischen 08:00 und 20:00 Uhr erbracht werden.
+
+Innerhalb der vereinbarten Arbeitszeit kann der Arbeitnehmer die Bearbeitung der Aufträge eigenverantwortlich organisieren, soweit Ausführungsfristen und betriebliche Vorgaben eingehalten werden.
+
+Soweit ein Auftrag eine gemeinsame Bearbeitung mit dem Teamleiter erfordert, wird der Termin vorher abgestimmt. Während vereinbarter Arbeitszeiten ist der Arbeitnehmer in angemessener Weise erreichbar.
+
+Beginn, Ende und Dauer der täglichen Arbeitszeit sind vollständig und wahrheitsgemäß zu erfassen. Gesetzliche Höchstarbeitszeiten, Ruhepausen und Ruhezeiten sind einzuhalten.
+
+Mehrarbeit ist nur nach vorheriger Anordnung oder Genehmigung durch den Arbeitgeber zu leisten. Angeordnete oder genehmigte Mehrarbeit wird vergütet oder durch vereinbarten Freizeitausgleich abgegolten; zwingende gesetzliche Ansprüche bleiben unberührt.
+
+
+§ 5 Urlaub
+
+Der Arbeitnehmer hat bei einer 5-Tage-Woche Anspruch auf 30 Arbeitstage bezahlten Erholungsurlaub pro Kalenderjahr. Bei einer anderen Anzahl regelmäßiger Arbeitstage wird der Anspruch entsprechend umgerechnet.
+
+Urlaub ist rechtzeitig zu beantragen und mit dem Arbeitgeber abzustimmen. Während des Urlaubs besteht Anspruch auf Urlaubsentgelt nach den gesetzlichen Bestimmungen; Urlaub wird nicht als unbezahlte auftragsfreie Zeit behandelt.
+
+Für den Teilurlaub sowie Übertragung und Verfall gelten die gesetzlichen Vorgaben. Zwingende gesetzliche Mindesturlaubsansprüche werden nicht eingeschränkt.
+
+
+§ 6 Krankheit und Arbeitsverhinderung
+
+Arbeitsunfähigkeit und deren voraussichtliche Dauer sind dem Arbeitgeber unverzüglich mitzuteilen. Bei unverschuldeter Krankheit besteht Anspruch auf Entgeltfortzahlung nach den gesetzlichen Bestimmungen, grundsätzlich bis zu sechs Wochen.
+
+Dauert die Arbeitsunfähigkeit länger als drei Kalendertage, ist spätestens am darauffolgenden Arbeitstag eine ärztliche Feststellung erforderlich. Der Arbeitgeber kann den Nachweis früher verlangen. Soweit das elektronische Arbeitsunfähigkeitsverfahren gilt, ruft der Arbeitgeber die Daten ab; die Mitteilungspflicht des Arbeitnehmers bleibt bestehen.
+
+Sonstige Arbeitsverhinderungen sind ebenfalls unverzüglich mitzuteilen.
+
+
+§ 7 Verschwiegenheit, Datenschutz und Arbeitsmittel
+
+Der Arbeitnehmer wahrt die Vertraulichkeit von Betriebs- und Geschäftsgeheimnissen sowie geschützten Informationen über Kunden und Mitarbeiter. Diese Verpflichtung gilt auch nach Beendigung des Arbeitsverhältnisses; gesetzlich zulässige Offenlegungen bleiben unberührt.
+
+Personenbezogene Daten dürfen nur im erforderlichen Umfang und nach den dienstlichen Vorgaben verarbeitet werden. Die geltenden Datenschutzvorschriften sind einzuhalten.
+
+Der Arbeitgeber stellt für die Dauer des Arbeitsverhältnisses einen Firmenlaptop sowie ein Firmen-Smartphone und die erforderlichen dienstlichen Zugänge zur Verfügung.
+
+Überlassene Arbeitsmittel bleiben Eigentum des Arbeitgebers. Sie sind sorgfältig zu behandeln und vor unbefugtem Zugriff zu schützen. Eine private Nutzung setzt die Zustimmung des Arbeitgebers voraus.
+
+Entgeltliche Nebentätigkeiten sind vor Aufnahme in Textform anzuzeigen. Sie sind zulässig, soweit berechtigte Interessen des Arbeitgebers und gesetzliche Arbeitszeitvorgaben nicht entgegenstehen.
+
+
+§ 8 Kündigung
+
+Während der Probezeit gilt die in § 2 vereinbarte Kündigungsfrist von zwei Wochen. Danach gelten die gesetzlichen Kündigungsfristen gemäß § 622 BGB, grundsätzlich vier Wochen zum Fünfzehnten oder zum Ende eines Kalendermonats; gesetzliche Verlängerungen bleiben unberührt.
+
+Jede Kündigung bedarf der Schriftform gemäß § 623 BGB. Eine Kündigung per E-Mail, SMS oder Portalnachricht genügt nicht. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.
+
+Soll die Unwirksamkeit einer Kündigung geltend gemacht werden, ist grundsätzlich innerhalb von drei Wochen nach Zugang der schriftlichen Kündigung Klage beim Arbeitsgericht zu erheben. Maßgeblich sind die gesetzlichen Vorschriften.
+
+Eine Freistellung erfolgt unter Beachtung der gesetzlichen Voraussetzungen. Eine Anrechnung von Urlaub setzt eine entsprechende wirksame Erklärung des Arbeitgebers voraus.
+
+
+§ 9 Folgen der Beendigung
+
+Mit Beendigung des Arbeitsverhältnisses werden dienstliche Zugänge gesperrt. Gesetzlich erforderliche Unterlagen, Lohnabrechnungen und eine Vertragskopie werden unabhängig vom Portalzugang bereitgestellt.
+
+Überlassene Arbeitsmittel und betriebliche Unterlagen sind zurückzugeben. Bereits erbrachte Arbeitsleistungen und bestehende Vergütungsansprüche werden regulär abgerechnet und verfallen nicht wegen der Zugangssperre.
+
+Personenbezogene Daten werden nach den geltenden Datenschutzvorschriften gelöscht, sobald sie nicht mehr benötigt werden und keine gesetzlichen Aufbewahrungspflichten oder sonstigen rechtmäßigen Aufbewahrungsgründe bestehen.
+
+
+§ 10 Ansprüche aus dem Arbeitsverhältnis
+
+Für Ansprüche aus dem Arbeitsverhältnis gelten die gesetzlichen Verjährungsregelungen. Eine zusätzliche vertragliche Ausschlussfrist wird nicht vereinbart. Zwingende gesetzliche Fristen bleiben unberührt.
+
+Die Haftung des Arbeitnehmers richtet sich nach den gesetzlichen Vorschriften und den Grundsätzen der beschränkten Arbeitnehmerhaftung.
+
+
+§ 11 Vertragsänderungen und Schlussbestimmungen
+
+Änderungen und Ergänzungen sollen zu Nachweiszwecken in Textform dokumentiert werden, soweit nicht gesetzlich eine strengere Form vorgeschrieben ist. Der Vorrang individuell getroffener Vereinbarungen bleibt unberührt.
+
+Änderungen der Anschrift oder sonstiger für die Durchführung des Arbeitsverhältnisses erforderlicher Angaben sind dem Arbeitgeber unverzüglich mitzuteilen.
+
+Sollte eine Vertragsbestimmung unwirksam sein, bleiben die übrigen Bestimmungen unberührt. Anstelle der unwirksamen Bestimmung gelten die gesetzlichen Vorschriften.
+
+Es gilt deutsches Recht. Gesetzliche Regelungen zu Tarifverträgen, Betriebsvereinbarungen und sonstigen anwendbaren kollektivrechtlichen Bestimmungen bleiben unberührt.
+
+
+Ort, Datum: {{city}}, {{date}}
+
 ____________________________
 Arbeitgeber: {{company_ceo_name}}
+
 ____________________________
 Arbeitnehmer: {{first_name}} {{last_name}}

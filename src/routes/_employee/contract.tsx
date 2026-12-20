@@ -3,6 +3,14 @@ import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_employee/contract")({
   component: ContractPage,
+  head: () => ({ meta: [
+    { title: "Arbeitsvertrag | Mitarbeiterportal" },
+    { name: "description", content: "Arbeitsvertrag im Mitarbeiterportal lesen, unterschreiben und als PDF herunterladen." },
+    { property: "og:title", content: "Arbeitsvertrag | Mitarbeiterportal" },
+    { property: "og:description", content: "Ihr persönlicher Arbeitsvertrag im Mitarbeiterportal." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 import { useState, useEffect } from "react";
@@ -17,6 +25,7 @@ import { OnboardingStepHeader, OnboardingStepHelp } from "@/components/Onboardin
 import { OnboardingTrustBox } from "@/components/OnboardingTrustBox";
 import { ArrowLeft, CheckCircle2, Loader2, Download, Briefcase } from "lucide-react";
 import StepContract from "@/components/register/StepContract";
+import { ContractDocument } from "@/components/ContractDocument";
 import { SupportCTA } from "@/components/SupportCTA";
 import { StepSuccessModal } from "@/components/StepSuccessModal";
 import { translateDbError } from "@/lib/db-errors";
@@ -364,8 +373,8 @@ function ContractPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-muted/30 p-5 max-h-96 overflow-y-auto text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
-              {resolveContractPlaceholders(contract.generated_content, {
+            <div role="region" aria-label="Unterzeichneten Vertrag lesen" tabIndex={0} className="rounded-xl border border-border bg-card p-5 sm:p-8 max-h-[65vh] overflow-y-auto focus-visible:outline-2 focus-visible:outline-ring">
+              <ContractDocument content={resolveContractPlaceholders(contract.generated_content, {
                 firstName: (profile?.full_name ?? "").split(" ")[0],
                 lastName: (profile?.full_name ?? "").split(" ").slice(1).join(" "),
                 address: [profile?.street, profile?.zip_code && profile?.city ? `${profile.zip_code} ${profile.city}` : profile?.city].filter(Boolean).join(", "),
@@ -375,7 +384,7 @@ function ContractPage() {
                 companyCeoName: tenant?.company_ceo_name ?? "",
                 companyAddress: tenant?.company_address ?? "",
                 startDate: formatGermanDate(profile?.employment_start_date),
-              })}
+              })} />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">

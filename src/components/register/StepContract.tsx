@@ -6,6 +6,7 @@ import { SignatureCanvas } from "@/components/SignatureCanvas";
 import { supabase } from "@/integrations/supabase/client";
 import { replacePlaceholders, resolveContractPlaceholders } from "@/lib/contract-utils";
 import { loadStandardContractTemplate } from "@/lib/standard-contract";
+import { ContractDocument } from "@/components/ContractDocument";
 import { ArrowRight, ArrowLeft, FileText, PenTool, Loader2 } from "lucide-react";
 
 interface Props {
@@ -140,8 +141,8 @@ export default function StepContract({
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : (
-        <div className="rounded-xl border border-border bg-muted/30 p-5 max-h-72 overflow-y-auto text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
-          {contractContent}
+        <div role="region" aria-label="Arbeitsvertrag lesen" tabIndex={0} className="rounded-xl border border-border bg-card p-5 sm:p-8 max-h-[65vh] overflow-y-auto focus-visible:outline-2 focus-visible:outline-ring">
+          <ContractDocument content={contractContent} />
         </div>
       )}
 
