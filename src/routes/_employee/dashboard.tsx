@@ -1,3 +1,4 @@
+import { ReviewNextSteps } from "@/components/ReviewNextSteps";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_employee/dashboard")({
@@ -254,7 +255,7 @@ function DashboardPage() {
             </h1>
             {inReview ? (
               <p className="text-base text-muted-foreground">
-                Geschafft! Deine Unterlagen werden geprüft.
+                Geschafft! Wir prüfen deine Unterlagen und schalten dich frei.
               </p>
             ) : remaining === 0 ? (
               <p className="text-base text-muted-foreground">
@@ -307,13 +308,11 @@ function DashboardPage() {
                     <Clock className="h-5 w-5 text-primary" />
                   </div>
                   <div className="flex-1">
-                    <p className="font-heading font-bold text-foreground">Deine Registrierung wird geprüft 🎉</p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Du hast alle Schritte abgeschlossen. Unsere Personalabteilung prüft deine Unterlagen –
-                      das dauert in der Regel <strong>bis zu 24 Stunden</strong>.
-                      Sobald wir dich freigeschaltet haben, kannst du deinen ersten Termin buchen
-                      und deinen ersten Auftrag erhalten.
+                    <p className="font-heading font-bold text-foreground">Alles eingegangen – du musst nichts weiter tun 🎉</p>
+                    <p className="text-sm text-muted-foreground mt-1 mb-4">
+                      Vertrag und Ausweis sind vollständig bei uns. So geht es jetzt weiter:
                     </p>
+                    <ReviewNextSteps />
                   </div>
                 </div>
               </CardContent>

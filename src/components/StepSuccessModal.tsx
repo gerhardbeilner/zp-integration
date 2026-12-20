@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -16,6 +16,8 @@ interface Props {
   /** Optionaler CTA — z. B. "Weiter zu Identität" */
   nextLabel?: string;
   onNext?: () => void;
+  /** Zusatzinhalt unter der Beschreibung, z. B. die nächsten Schritte */
+  children?: ReactNode;
   /** Auto-Close nach ms; 0 = nie */
   autoCloseMs?: number;
 }
@@ -31,6 +33,7 @@ export function StepSuccessModal({
   stepDone, stepTotal,
   nextLabel, onNext,
   autoCloseMs = 0,
+  children,
 }: Props) {
   useEffect(() => {
     if (!open || !autoCloseMs) return;
@@ -51,6 +54,7 @@ export function StepSuccessModal({
             <h2 className="text-xl font-heading font-bold text-foreground">{title}</h2>
             {description && <p className="text-sm text-muted-foreground">{description}</p>}
           </div>
+          {children}
           {pct !== null && (
             <div className="space-y-1.5 pt-1">
               <div className="flex items-center justify-between text-xs text-muted-foreground">

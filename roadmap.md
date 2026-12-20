@@ -33,3 +33,11 @@
 - [x] Freischaltungs-E-Mail um Anleitung zum ersten Auftrag und Hilfe ergänzen.
 - [x] Änderungen mit 395 Portaltests, Handy-/Desktopvorschau und unabhängiger Prüfung kontrollieren.
 - [ ] Neue E-Mail-Texte und Startdatum auf dem eigenen Server ausliefern — wartet auf Deploy durch den Inhaber.
+
+# Klarer Abschluss nach dem Ausweis
+
+- [x] Übersicht: veralteten Hinweis „ersten Termin buchen“ durch Prüfung → Bescheid per E-Mail → erster Auftrag ersetzt.
+- [x] Nach dem Ausweis-Upload dieselben drei Schritte als Bestätigung anzeigen.
+- [ ] Ergebnis der gründlichen Sicherheitsprüfung auswerten — läuft im Hintergrund, Meldung folgt.
+- [ ] Leads aus Meta/Indeed per Datei importieren (vom Inhaber gewählter Weg) — Import ist vorhanden, Aufgabe des Inhabers.
+- [ ] Aufträge und Teamleiter-Bild hinterlegen — Aufgabe des Inhabers.

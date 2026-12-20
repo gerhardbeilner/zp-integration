@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { SupportCTA } from "@/components/SupportCTA";
 import { StepSuccessModal } from "@/components/StepSuccessModal";
+import { ReviewNextSteps } from "@/components/ReviewNextSteps";
 import { useWhatsAppSupport } from "@/hooks/use-whatsapp-support";
 
 interface KycData {
@@ -286,9 +287,12 @@ function VerificationPage() {
 
         {isSubmitted && !isVerified && (
           <Card>
-            <CardContent className="pt-6">
-              <p className="text-foreground font-medium">Deine Dokumente werden geprüft.</p>
-              <p className="text-sm text-muted-foreground mt-1">Dies kann einige Stunden dauern. Du wirst benachrichtigt.</p>
+            <CardContent className="pt-6 space-y-4">
+              <div>
+                <p className="text-foreground font-semibold">Alles eingegangen – du musst nichts weiter tun.</p>
+                <p className="text-sm text-muted-foreground mt-1">So geht es jetzt weiter:</p>
+              </div>
+              <ReviewNextSteps />
             </CardContent>
           </Card>
         )}
@@ -508,14 +512,16 @@ function VerificationPage() {
       <StepSuccessModal
         open={successOpen}
         onOpenChange={setSuccessOpen}
-        emoji="🚀"
-        title="Ausweis übermittelt!"
-        description="Dein Personalausweis wurde übermittelt. Wir prüfen alles und melden uns bei dir."
+        emoji="🎉"
+        title="Geschafft – alles ist bei uns!"
+        description="Vertrag und Ausweis sind vollständig eingegangen. So geht es jetzt weiter:"
         stepDone={4}
         stepTotal={4}
         nextLabel="Weiter zur Einführung"
         onNext={() => navigate("/onboarding")}
-      />
+      >
+        <ReviewNextSteps />
+      </StepSuccessModal>
     </div>
   );
 }
