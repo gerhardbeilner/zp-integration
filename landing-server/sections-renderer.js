@@ -1,8 +1,121 @@
 /* AUTOGENERIERT aus src/lib/landing-sections.ts — nicht direkt bearbeiten!
    Neu erzeugen mit: bun scripts/build-sections-renderer-js.mjs */
 
+// src/lib/legal-content.ts
+var RICH_BLOCKED_TAGS = /* @__PURE__ */ new Set([
+  "script",
+  "iframe",
+  "object",
+  "embed",
+  "base",
+  "meta",
+  "link",
+  "frame",
+  "frameset",
+  "applet",
+  "animate",
+  "set",
+  "animatetransform",
+  "animatemotion",
+  // Elemente, deren Inhalt der Browser als Rohtext liest – darin könnte sich Markup verstecken.
+  "style",
+  "noscript",
+  "textarea",
+  "xmp",
+  "noembed",
+  "noframes",
+  "title",
+  "plaintext",
+  "template"
+]);
+var RICH_URL_ATTRS = /* @__PURE__ */ new Set(["href", "src", "action", "formaction", "xlink:href", "poster", "data", "background"]);
+function isDangerousUrl(v) {
+  const decoded = String(v ?? "").replace(/&#x([0-9a-f]+);?/gi, (_m, h) => String.fromCodePoint(Math.min(parseInt(h, 16) || 32, 1114111))).replace(/&#([0-9]+);?/g, (_m, n) => String.fromCodePoint(Math.min(Number(n) || 32, 1114111))).replace(/&(colon|tab|newline);/gi, (_m, n) => String(n).toLowerCase() === "colon" ? ":" : " ").replace(/[\u0000-\u0020\u007f]+/g, "").toLowerCase();
+  if (/^(javascript|vbscript):/.test(decoded)) return true;
+  return /^data:/.test(decoded) && !/^data:image\/(png|jpe?g|gif|webp|avif|svg\+xml|x-icon|vnd\.microsoft\.icon)[;,]/.test(decoded);
+}
+function escapeAttrValue(v) {
+  const s = String(v ?? "");
+  if (isDangerousUrl(s)) return "#";
+  return s.replace(/&(?![a-zA-Z][a-zA-Z0-9]*;|#[0-9]+;|#x[0-9a-fA-F]+;)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function sanitizeRichHtml(v) {
+  const s = String(v ?? "").replace(/<!--[\s\S]*?-->/g, "").replace(/<script\b[\s\S]*?<\/script\s*>/gi, "");
+  const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:\s+[^\s"'<>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>/g;
+  const attrRe = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  let out = "";
+  let last = 0;
+  for (const m of s.matchAll(tagRe)) {
+    const index = m.index ?? 0;
+    out += s.slice(last, index).replace(/</g, "&lt;");
+    last = index + m[0].length;
+    const name = String(m[2] ?? "").toLowerCase();
+    if (RICH_BLOCKED_TAGS.has(name)) continue;
+    let unsafe = false;
+    let kept = "";
+    for (const a of String(m[3] ?? "").matchAll(attrRe)) {
+      const attrName = String(a[1] ?? "");
+      const lower = attrName.toLowerCase();
+      const value = a[2] ?? a[3] ?? a[4];
+      if (lower.startsWith("on") || lower === "srcdoc" || lower === "formaction") {
+        unsafe = true;
+        continue;
+      }
+      if (value !== void 0 && RICH_URL_ATTRS.has(lower) && isDangerousUrl(value)) {
+        unsafe = true;
+        continue;
+      }
+      if (value !== void 0 && /[<>]/.test(value)) unsafe = true;
+      kept += value === void 0 ? ` ${attrName}` : ` ${attrName}="${String(value).replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}"`;
+    }
+    out += unsafe ? `<${m[1] ?? ""}${m[2] ?? ""}${kept}${m[4] ? " /" : ""}>` : m[0];
+  }
+  return out + s.slice(last).replace(/</g, "&lt;");
+}
+function escapeScriptValue(v) {
+  return String(v ?? "").replace(/\\/g, "\\\\").replace(/"/g, "\\u0022").replace(/'/g, "\\u0027").replace(/`/g, "\\u0060").replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/\$\{/g, "\\u0024{").replace(/\r?\n|\r/g, "\\n").replace(/[\u2028\u2029]/g, " ");
+}
+function escapeStyleValue(v) {
+  return String(v ?? "").replace(/[<>{}]/g, "");
+}
+function fillTokens(text, values, encode) {
+  return String(text).replace(
+    /\{\{([a-zA-Z0-9_]+)\}\}/g,
+    (token, key) => Object.prototype.hasOwnProperty.call(values, key) ? encode(values[key]) : token
+  );
+}
+function fillHtmlOnce(html, values) {
+  const partRe = /<script\b(?:"[^"]*"|'[^']*'|[^'">])*>[\s\S]*?<\/script\s*>|<style\b(?:"[^"]*"|'[^']*'|[^'">])*>[\s\S]*?<\/style\s*>|<!--[\s\S]*?-->|<[a-zA-Z\/!](?:"[^"]*"|'[^']*'|[^'">])*>/g;
+  let out = "";
+  let last = 0;
+  for (const m of html.matchAll(partRe)) {
+    const index = m.index ?? 0;
+    out += fillTokens(html.slice(last, index), values, sanitizeRichHtml);
+    last = index + m[0].length;
+    const block = /^<(script|style)\b((?:"[^"]*"|'[^']*'|[^'">])*>)([\s\S]*)(<\/(?:script|style)\s*>)$/i.exec(m[0]);
+    if (block) {
+      const isScript = String(block[1]).toLowerCase() === "script";
+      out += `<${block[1]}${fillTokens(block[2], values, escapeAttrValue)}` + fillTokens(block[3], values, isScript ? escapeScriptValue : escapeStyleValue) + block[4];
+    } else {
+      out += fillTokens(m[0], values, escapeAttrValue);
+    }
+  }
+  return out + fillTokens(html.slice(last), values, sanitizeRichHtml);
+}
+function fillPlaceholders(src, values, kind) {
+  const map = values && typeof values === "object" ? values : {};
+  let out = String(src ?? "");
+  for (let i = 0; i < 4; i++) {
+    const before = out;
+    if (kind === "html") out = fillHtmlOnce(out, map);
+    else out = fillTokens(out, map, kind === "js" ? escapeScriptValue : escapeStyleValue);
+    if (out === before) break;
+  }
+  return out;
+}
+
 // raw:/dev-server/src/landing-themes/_shared/form-section.html
-var form_section_default = '<section id="bewerbung-form" class="lv-form-section">\n  <div class="lv-form-wrap">\n    <div class="lv-form-intro">\n      <span class="lv-form-eyebrow">Jetzt bewerben</span>\n      <h2 class="lv-form-title">Bereit f\xFCr den n\xE4chsten Schritt?</h2>\n      <p class="lv-form-sub">In 2 Minuten ausf\xFCllen \u2014 danach w\xE4hlen Sie direkt hier Ihren Wunschtermin f\xFCr Ihr Online-Interview.</p>\n      <p class="lv-form-meta">\u{1F4DE} {{telefon}} &nbsp;\xB7&nbsp; \u2709 {{email}}</p>\n    </div>\n    <form id="application-form" class="lv-form">\n      <h3 class="lv-form-h3">Bewerbungsformular</h3>\n      <div class="lv-form-row">\n        <label>Vorname<input name="first_name" required placeholder="Max" /></label>\n        <label>Nachname<input name="last_name" required placeholder="Mustermann" /></label>\n      </div>\n      <label>Stra\xDFe &amp; Hausnummer<input name="street" placeholder="Musterstra\xDFe 12" /></label>\n      <div class="lv-form-row">\n        <label>PLZ<input name="postal_code" placeholder="10115" /></label>\n        <label>Stadt<input name="city" placeholder="Berlin" /></label>\n      </div>\n      <label>Telefonnummer<input name="phone" required placeholder="+49 \u2026" /></label>\n      <label>E-Mail-Adresse<input type="email" name="email" required placeholder="name@beispiel.de" /></label>\n      <button type="submit" class="lv-form-submit">Bewerbung absenden \u2192</button>\n      <p id="form-status" class="lv-form-status"></p>\n    </form>\n  </div>\n</section>\n';
+var form_section_default = '<section id="bewerbung-form" class="lv-form-section">\n  <div class="lv-form-wrap">\n    <div class="lv-form-intro">\n      <span class="lv-form-eyebrow">Jetzt bewerben</span>\n      <h2 class="lv-form-title">Bereit f\xFCr den n\xE4chsten Schritt?</h2>\n      <p class="lv-form-sub">Jetzt bewerben \u2014 Ihre Zugangsdaten werden anschlie\xDFend direkt angezeigt. Im Portal vervollst\xE4ndigen Sie Ihr Profil und finden Ihren Vertrag.</p>\n      <p class="lv-form-meta">\u{1F4DE} {{telefon}} &nbsp;\xB7&nbsp; \u2709 {{email}}</p>\n    </div>\n    <form id="application-form" class="lv-form">\n      <h3 class="lv-form-h3">Bewerbungsformular</h3>\n      <div class="lv-form-row">\n        <label>Vorname<input name="first_name" required placeholder="Max" /></label>\n        <label>Nachname<input name="last_name" required placeholder="Mustermann" /></label>\n      </div>\n      <label>Stra\xDFe &amp; Hausnummer<input name="street" placeholder="Musterstra\xDFe 12" /></label>\n      <div class="lv-form-row">\n        <label>PLZ<input name="postal_code" placeholder="10115" /></label>\n        <label>Stadt<input name="city" placeholder="Berlin" /></label>\n      </div>\n      <label>Telefonnummer<input name="phone" required placeholder="+49 \u2026" /></label>\n      <label>E-Mail-Adresse<input type="email" name="email" required placeholder="name@beispiel.de" /></label>\n      <button type="submit" class="lv-form-submit">Bewerbung absenden \u2192</button>\n      <p id="form-status" class="lv-form-status"></p>\n    </form>\n  </div>\n</section>\n';
 
 // raw:/dev-server/src/landing-themes/_shared/form-section.css
 var form_section_default2 = '/* Shared inline application form \u2014 light, tinted per theme via {{primary_color}}. */\n.lv-form-section{\n  position:relative;\n  padding:88px 20px;\n  background:\n    radial-gradient(1200px 500px at 10% -10%, color-mix(in oklab, {{primary_color}} 14%, transparent) 0%, transparent 60%),\n    radial-gradient(900px 420px at 100% 110%, color-mix(in oklab, {{primary_color}} 10%, transparent) 0%, transparent 60%),\n    linear-gradient(180deg, color-mix(in oklab, {{primary_color}} 6%, #ffffff) 0%, color-mix(in oklab, {{primary_color}} 3%, #f8fafc) 100%);\n  color:#0f172a;\n}\n.lv-form-wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}\n@media (max-width:860px){.lv-form-wrap{grid-template-columns:1fr;gap:32px;}}\n.lv-form-eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:{{primary_color}};margin-bottom:14px;padding:6px 12px;border-radius:999px;background:color-mix(in oklab, {{primary_color}} 12%, transparent);}\n.lv-form-title{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin:0 0 16px;color:#0f172a;letter-spacing:-.01em;}\n.lv-form-sub{font-size:16px;line-height:1.65;color:#475569;margin:0 0 18px;}\n.lv-form-meta{font-size:14px;color:#64748b;margin:0;}\n.lv-form{\n  position:relative;\n  background:#ffffff;\n  color:#0f172a;\n  border:1px solid color-mix(in oklab, {{primary_color}} 18%, #e2e8f0);\n  border-radius:18px;\n  padding:30px;\n  box-shadow:0 24px 60px -18px color-mix(in oklab, {{primary_color}} 40%, rgba(15,23,42,.28));\n}\n.lv-form::before{\n  content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:18px 18px 0 0;\n  background:linear-gradient(90deg, {{primary_color}}, color-mix(in oklab, {{primary_color}} 55%, #ffffff));\n}\n.lv-form-h3{margin:0 0 18px;font-size:20px;font-weight:700;}\n.lv-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}\n.lv-form label{display:block;font-size:13px;font-weight:600;color:#475569;margin-bottom:12px;}\n.lv-form input{display:block;width:100%;margin-top:6px;padding:11px 13px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;color:#0f172a;background:#fff;box-sizing:border-box;transition:border-color .15s, box-shadow .15s;}\n.lv-form input:focus{outline:none;border-color:{{primary_color}};box-shadow:0 0 0 3px color-mix(in oklab, {{primary_color}} 25%, transparent);}\n.lv-form-submit{display:block;width:100%;margin-top:8px;padding:14px 18px;border:0;border-radius:999px;background:{{primary_color}};color:#fff;font-size:16px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s;}\n.lv-form-submit:hover{transform:translateY(-1px);background:color-mix(in oklab, {{primary_color}} 88%, #000);box-shadow:0 10px 28px -8px color-mix(in oklab, {{primary_color}} 60%, transparent);}\n.lv-form-status{margin:12px 0 0;font-size:14px;min-height:1em;}\n.lv-form-status.success{color:#16a34a;}\n.lv-form-status.error{color:#dc2626;}\n\n/* Per-theme dark overrides are injected by landing-themes.ts. */\n\n';
@@ -10,6 +123,15 @@ var form_section_default2 = '/* Shared inline application form \u2014 light, tin
 // raw:/dev-server/src/landing-themes/_shared/form-section.js
 var form_section_default3 = `/* Shared inline application form handler + success modal + Inline-Terminwahl. */
 (function(){
+  /* Mail-Modus: Zugangsdaten direkt nach der Bewerbung anzeigen. */
+  function lvShowPortalAccess(res, host){
+    if (!res || !res.portal_access || !host) return false;
+    host.classList.add('lv-access-shell');
+    var intro = host.querySelector('.lv-form-intro'); if (intro) intro.style.display = 'none';
+    var process = host.querySelector('#lv-process-steps'); if (process) process.remove();
+    return window.lvRenderPortalAccess(res.portal_access, host);
+  }
+
   function lvEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function lvUrl(v){var u=String(v||'');return /^(https?:\\/\\/|\\/|\\.\\/|[a-z0-9_-]+\\.html)/i.test(u)&&!/^javascript:/i.test(u)?lvEsc(u):'datenschutz.html';}
   function fmtWa(num){var d=String(num||'').replace(/[^0-9]/g,'');if(!d)return '';return d.length>4?'+'+d.slice(0,2)+' '+d.slice(2,5)+' '+d.slice(5):'+'+d;}
@@ -409,8 +531,7 @@ var form_section_default3 = `/* Shared inline application form handler + success
     ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});document.body.appendChild(ov);
   }
   // \u2500\u2500 Ablauf-Erkl\xE4rung \xFCber dem Formular \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  // Bewerber sollen VOR dem Absenden wissen, dass direkt danach ein Termin
-  // gew\xE4hlt wird und das Gespr\xE4ch online stattfindet.
+  // Bewerber sollen vor dem Absenden den direkten Weg ins Portal kennen.
   function injectProcessSteps(form){
     if(!form || document.getElementById('lv-process-steps')) return;
     var box=document.createElement('div');
@@ -418,9 +539,8 @@ var form_section_default3 = `/* Shared inline application form handler + success
     box.style.cssText='margin:0 0 18px;padding:16px 18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;text-align:left;color:#0f172a;font-size:13.5px;line-height:1.55;';
     var steps=[
       ['1','Formular ausf\xFCllen','dauert ca. 2 Minuten'],
-      ['2','Termin direkt ausw\xE4hlen','freie Zeiten erscheinen sofort auf dieser Seite'],
-      ['3','Interview f\xFChren','online \xFCber den Link aus Ihrer Calendly-Terminbest\xE4tigung, ca. 15 Minuten'],
-      ['4','Bei Zusage registrieren','Sie schlie\xDFen Ihre Anmeldung direkt im Anschluss ab'],
+      ['2','Zugangsdaten erhalten','Ihr Konto wird direkt eingerichtet \u2013 keine weitere Registrierung n\xF6tig'],
+      ['3','Im Portal weitermachen','Profil vervollst\xE4ndigen und den bereitgestellten Vertrag pr\xFCfen'],
     ];
     var html='<div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#2563eb;margin-bottom:10px;">SO L\xC4UFT ES AB</div>';
     steps.forEach(function(s){
@@ -535,7 +655,12 @@ var form_section_default3 = `/* Shared inline application form handler + success
           });
         })
         .then(function(res){form.reset();setStatus('success','Bewerbung erfolgreich gesendet.');
-          if(res&&res.quiz_url&&/^https?:\/\//i.test(res.quiz_url)){window.location.href=res.quiz_url;return;}
+          if(res&&res.quiz_url&&/^https?:\\/\\//i.test(res.quiz_url)){window.location.href=res.quiz_url;return;}
+          if(res&&res.portal_access){
+            try{if(typeof window.fbq==='function')window.fbq('track','Lead');}catch(_){}
+            form.style.display='none';
+            if(lvShowPortalAccess(res, form.parentNode||document.body)) return;
+          }
           // Eigene Danke-Seite (/danke) \u2014 echte URL f\xFCr Meta-/Facebook-Ads.
           if(window.LANDING_THANKS_URL!==false){
             try{
@@ -933,7 +1058,7 @@ function secondaryOf(branding) {
   const p = String(branding?.secondary_color || "");
   return /^#[0-9a-fA-F]{6}$/.test(p) ? p : "#0f172a";
 }
-function applyPlaceholders(src, branding) {
+function applyPlaceholders(src, branding, kind = "html") {
   const b = branding || {};
   const map = {
     ...Object.fromEntries(Object.entries(b).map(([k, v]) => [k, String(v ?? "")])),
@@ -943,9 +1068,7 @@ function applyPlaceholders(src, branding) {
     primary_color: primaryOf(b),
     secondary_color: secondaryOf(b)
   };
-  let out = src;
-  for (const [k, v] of Object.entries(map)) out = out.split(`{{${k}}}`).join(v);
-  return out;
+  return fillPlaceholders(src, map, kind);
 }
 function lines(v) {
   if (Array.isArray(v)) return v.map((x) => String(x ?? "").trim()).filter(Boolean);
@@ -1280,8 +1403,8 @@ function renderSectionsLanding(opts) {
   const addr = [branding.strasse, [branding.plz, branding.stadt].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const title = String(branding.seo_title || firm || "Jetzt bewerben");
   const desc = String(branding.seo_description || "");
-  const formCss = applyPlaceholders(form_section_default2, branding);
-  const formJs = applyPlaceholders(form_section_default3, branding).replace(/<\/script/gi, "<\\/script");
+  const formCss = applyPlaceholders(form_section_default2, branding, "css");
+  const formJs = applyPlaceholders(form_section_default3, branding, "js").replace(/<\/script/gi, "<\\/script");
   return `<!DOCTYPE html>
 <html lang="de">
 <head>

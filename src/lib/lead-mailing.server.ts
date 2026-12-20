@@ -1,5 +1,5 @@
 // Serverseitiger Lead-Versand über Resend + Verarbeitung der Resend-Webhooks.
-import { escapeLike, orIlikeExact } from "@/lib/like-escape";
+import { escapeLike, hasWildcard, orIlikeExact } from "@/lib/like-escape";
 import { checkInboundAttachment, MAX_INBOUND_ATTACHMENT_BYTES } from "@/lib/mail-attachment-policy";
 import { berlinStartOfDay, mailAddressVariants, resolveTenantFromRecipient } from "./lead-mailing";
 import {
@@ -306,6 +306,7 @@ export async function handleResendEvent(evt: any) {
       .in("peer_email", variants).eq("direction", "out").order("created_at", { ascending: false }).limit(1).maybeSingle();
     const { data: app } = prev
       ? { data: prev.application_id ? { id: prev.application_id, tenant_id: prev.tenant_id } : null }
+      : variants.some(hasWildcard) ? { data: null }
       // Absenderadresse wörtlich vergleichen: `%` und `_` dürfen nie als Suchmuster wirken.
       : await db.from("applications").select("id, tenant_id, lead_source").or(orIlikeExact("email", variants))
           .order("created_at", { ascending: false }).limit(1).maybeSingle();

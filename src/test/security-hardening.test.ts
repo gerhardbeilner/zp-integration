@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { escapeLike, maskEmail, orIlikeExact } from "@/lib/like-escape";
+import { escapeLike, hasWildcard, maskEmail, orIlikeExact } from "@/lib/like-escape";
 import { checkInboundAttachment, MAX_INBOUND_ATTACHMENT_BYTES } from "@/lib/mail-attachment-policy";
 import { buildSupportChatMessages, cleanPersonName } from "@/lib/support-chat";
 import { escapeAttrValue, fillPlaceholders, isDangerousUrl, pixelIdFromCode, sanitizeRichHtml } from "@/lib/legal-content";
@@ -8,6 +8,9 @@ import { escapeAttrValue, fillPlaceholders, isDangerousUrl, pixelIdFromCode, san
 describe("E-Mail-Adressen sind nie Suchmuster", () => {
   it("nimmt %, _ und \\ wörtlich", () => {
     expect(escapeLike("a_b%c\\d@x.de")).toBe("a\\_b\\%c\\\\d@x.de");
+    expect(escapeLike("*@gmail.com")).toBe("\\*@gmail.com");
+    expect(hasWildcard("*@gmail.com")).toBe(true);
+    expect(hasWildcard("anna_b@gmail.com")).toBe(false);
   });
   it("baut einen wörtlichen Filter für mehrere Adressen", () => {
     expect(orIlikeExact("email", ["a_b@gmail.com", "a_b@googlemail.com"]))
@@ -86,11 +89,19 @@ describe("Platzhalter auf Landing Pages", () => {
     expect(sanitizeRichHtml('<a href="javascript:alert(1)" class="btn">Klick</a>')).toBe('<a class="btn">Klick</a>');
   });
   it("normale Formatierung und gewöhnliche Werte bleiben unverändert", () => {
-    const rich = '<section class="px-5 [&>p]:mb-2"><h2>Impressum</h2><p>Müller &amp; Söhne<br>Weg 1</p><a href="mailto:info@x.de">Mail</a><img src="/assets/logo.png" alt="Logo"></section>';
+    const rich = '<section class="px-5 min-h-[340px]"><h2>Impressum</h2><p>Müller &amp; Söhne<br>Weg 1</p><a href="mailto:info@x.de">Mail</a><img src="/assets/logo.png" alt="Logo"></section>';
     expect(sanitizeRichHtml(rich)).toBe(rich);
     const tpl = '<title>{{seo_title}}</title><a class="x [&>*]:y" href="mailto:{{contact_email}}">{{contact_email}}</a><div>{{legal_impressum}}</div>';
     const out = fillPlaceholders(tpl, { seo_title: "Jobs bei IT-4-red. GmbH", contact_email: "info@dieit-jobs.com", legal_impressum: rich }, "html");
     expect(out).toBe(`<title>Jobs bei IT-4-red. GmbH</title><a class="x [&>*]:y" href="mailto:info@dieit-jobs.com">info@dieit-jobs.com</a><div>${rich}</div>`);
+  });
+  it("Markup kann sich nicht in Rohtext-Elementen oder Attributwerten verstecken", () => {
+    const hidden = '<style><p title="</style><img src=x onerror=alert(1)>">';
+    const out = sanitizeRichHtml(hidden);
+    expect(out).not.toMatch(/<style|<img/i);
+    expect(out).toBe('<p title="&lt;/style&gt;&lt;img src=x onerror=alert(1)&gt;">');
+    expect(fillPlaceholders("<title>{{seo_title}}</title>", { seo_title: '<p title="</title><img src=x onerror=alert(1)>">' }, "html")).not.toMatch(/<img/i);
+    expect(sanitizeRichHtml('<div class="[&>p]:mb-2">x</div>')).toBe('<div class="[&&gt;p]:mb-2">x</div>');
   });
   it("Slot-Texte dürfen selbst Platzhalter enthalten", () => {
     expect(fillPlaceholders("<p>{{claim}}</p>", { claim: "Willkommen bei {{firmenname}}", firmenname: "Muster GmbH" }, "html")).toBe("<p>Willkommen bei Muster GmbH</p>");

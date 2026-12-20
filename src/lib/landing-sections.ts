@@ -11,6 +11,7 @@
  *   bun scripts/build-sections-renderer-js.mjs
  */
 
+import { fillPlaceholders } from "./legal-content";
 import sharedFormHtml from "../landing-themes/_shared/form-section.html?raw";
 import sharedFormCss from "../landing-themes/_shared/form-section.css?raw";
 import sharedFormJs from "../landing-themes/_shared/form-section.js?raw";
@@ -410,7 +411,7 @@ function secondaryOf(branding: Record<string, any>): string {
 }
 
 /** {{platzhalter}} in Formular-HTML/CSS ersetzen (wie beim Theme-Renderer). */
-function applyPlaceholders(src: string, branding: Record<string, any>): string {
+function applyPlaceholders(src: string, branding: Record<string, any>, kind: "html" | "css" | "js" = "html"): string {
   const b = branding || {};
   const map: Record<string, string> = {
     ...Object.fromEntries(Object.entries(b).map(([k, v]) => [k, String(v ?? "")])),
@@ -420,9 +421,8 @@ function applyPlaceholders(src: string, branding: Record<string, any>): string {
     primary_color: primaryOf(b),
     secondary_color: secondaryOf(b),
   };
-  let out = src;
-  for (const [k, v] of Object.entries(map)) out = out.split(`{{${k}}}`).join(v);
-  return out;
+  // Werte je nach Stelle entschärfen – dieselbe Regel wie im Theme-Renderer.
+  return fillPlaceholders(src, map, kind);
 }
 
 function lines(v: unknown): string[] {
@@ -791,8 +791,8 @@ export function renderSectionsLanding(opts: {
   const addr = [branding.strasse, [branding.plz, branding.stadt].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const title = String(branding.seo_title || firm || "Jetzt bewerben");
   const desc = String(branding.seo_description || "");
-  const formCss = applyPlaceholders(sharedFormCss, branding);
-  const formJs = applyPlaceholders(sharedFormJs, branding).replace(/<\/script/gi, "<\\/script");
+  const formCss = applyPlaceholders(sharedFormCss, branding, "css");
+  const formJs = applyPlaceholders(sharedFormJs, branding, "js").replace(/<\/script/gi, "<\\/script");
 
   return `<!DOCTYPE html>
 <html lang="de">

@@ -367,6 +367,8 @@ export function buildLegalPage(
 const RICH_BLOCKED_TAGS = new Set([
   "script", "iframe", "object", "embed", "base", "meta", "link", "frame", "frameset", "applet",
   "animate", "set", "animatetransform", "animatemotion",
+  // Elemente, deren Inhalt der Browser als Rohtext liest – darin könnte sich Markup verstecken.
+  "style", "noscript", "textarea", "xmp", "noembed", "noframes", "title", "plaintext", "template",
 ]);
 const RICH_URL_ATTRS = new Set(["href", "src", "action", "formaction", "xlink:href", "poster", "data", "background"]);
 
@@ -421,7 +423,11 @@ export function sanitizeRichHtml(v: unknown): string {
       const value = a[2] ?? a[3] ?? a[4];
       if (lower.startsWith("on") || lower === "srcdoc" || lower === "formaction") { unsafe = true; continue; }
       if (value !== undefined && RICH_URL_ATTRS.has(lower) && isDangerousUrl(value)) { unsafe = true; continue; }
-      kept += value === undefined ? ` ${attrName}` : ` ${attrName}="${String(value).replace(/"/g, "&quot;")}"`;
+      // Spitze Klammern in Attributwerten immer maskieren, damit sie nirgends als Tag gelesen werden.
+      if (value !== undefined && /[<>]/.test(value)) unsafe = true;
+      kept += value === undefined
+        ? ` ${attrName}`
+        : ` ${attrName}="${String(value).replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}"`;
     }
     out += unsafe ? `<${m[1] ?? ""}${m[2] ?? ""}${kept}${m[4] ? " /" : ""}>` : m[0];
   }

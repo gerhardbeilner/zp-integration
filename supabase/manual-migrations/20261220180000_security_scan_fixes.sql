@@ -10,7 +10,9 @@ BEGIN
   IF auth.uid() IS NULL OR public.is_admin_staff(auth.uid()) THEN
     RETURN NEW;
   END IF;
-  IF NEW.employment_type IS DISTINCT FROM OLD.employment_type
+  -- Die erste Angabe ist keine Änderung: wer vor dem Ausfüllen freigeschaltet wurde, darf sie noch setzen.
+  IF OLD.employment_type IS NOT NULL
+     AND NEW.employment_type IS DISTINCT FROM OLD.employment_type
      AND (OLD.contract_signed_at IS NOT NULL OR OLD.status::text = 'angenommen') THEN
     RAISE EXCEPTION 'Die Beschäftigungsart kann nach Vertragsabschluss nur die Verwaltung ändern';
   END IF;
