@@ -95,9 +95,9 @@ export async function checkSendAllowance(
   now: Date = new Date(),
   opts?: { bypassMailless?: boolean },
 ): Promise<AllowanceResult> {
-  // Kein Bypass mehr: auch "critical" und Passwort-Reset senden nichts.
-  void opts;
-  if (await isMaillessTenant(admin, tenantId)) {
+  // Einzige Ausnahme: Konto-Wiederherstellung (Passwort-Reset). Ohne sie kommt
+  // niemand mehr in sein Konto, der sein Passwort vergessen hat.
+  if (!opts?.bypassMailless && await isMaillessTenant(admin, tenantId)) {
     return { allowed: false, reason: "mailless_mode", count1h: 0, count24h: 0 };
   }
   const count1h = await countSince(admin, tenantId, new Date(now.getTime() - 3600_000).toISOString());

@@ -5,7 +5,10 @@
 // die Function-Secrets RESEND_API_KEY und PASSWORD_RESET_FROM ("Name <adresse@domain>") sind nur Rückfall.
 // Der Reset-Link wird per `supabase.auth.admin.generateLink({ type: "recovery" })`
 // erzeugt und in das Tenant-Template eingebettet. Keine User-Enumeration:
-// Antwort ist immer { ok: true }, egal ob die Mail existiert.
+// Alles, was von der Adresse abhängt (Konto vorhanden, gesperrt, Absage von Resend),
+// antwortet { ok: true }. Nur wenn der Versand unabhängig vom Konto gar nicht möglich
+// ist (Firma pausiert, Schlüssel/Absender fehlt), kommt { ok: false, reason: "mail_unavailable" },
+// damit die Anmeldeseite nichts Falsches verspricht. Jede versendete Mail steht im Postfach.
 //
 // Deploy:
 //   supabase functions deploy send-password-reset --no-verify-jwt
@@ -14,7 +17,10 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { guardSend } from "../_shared/send-guard.ts";
 import { logMailAbort } from "../_shared/log-abort.ts";
+import { RESET_UNAVAILABLE, resetMailboxRow } from "../_shared/password-reset.ts";
 import { actionBucketEventKey, claimEmailEvent, finishEmailClaim } from "../_shared/send-claim.ts";
+
+const unavailable = () => new Response(JSON.stringify(RESET_UNAVAILABLE), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -113,12 +119,12 @@ serve(async (req) => {
     const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !key) {
       console.error("send-password-reset: SUPABASE_URL/SERVICE_ROLE_KEY missing in function env");
-      return new Response(JSON.stringify({ ok: true, warn: "env_missing" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return unavailable();
     }
     admin = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
   } catch (e: any) {
     console.error("send-password-reset: createClient failed", e);
-    return new Response(JSON.stringify({ ok: true, warn: "init_failed" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return unavailable();
   }
 
   try {
@@ -135,68 +141,13 @@ serve(async (req) => {
         source: "send-password-reset", templateName: "password_reset", recipient: email,
         tenantId: null, status: "failed", reason: `tenant_not_resolved (host: ${host ?? "n/a"})`,
       });
-      return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return unavailable();
     }
     if (tenant.emails_paused) {
-      // Generic OK (keine Enumeration), aber loggen
+      // Gilt für jede Adresse gleich, verrät also nichts über ein Konto.
       await logEmail(admin, tenant, email, "(Passwort-Reset)", null, "failed", `skipped: tenant paused (${tenant.emails_paused_reason ?? "n/a"})`);
-      return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return unavailable();
     }
-
-    // Bounce-Suppression: Empfänger mit email_status != 'active' überspringen.
-    // Schützt Sender-Reputation. Antwort bleibt ok (keine Enumeration).
-    // Adresse wörtlich vergleichen (kein Suchmuster) und nach außen nie verraten, ob sie gesperrt ist.
-    const likeExact = email.replace(/[\\%_]/g, (c: string) => `\\${c}`);
-    try {
-      const [{ data: prof }, { data: app }] = await Promise.all([
-        admin.from("profiles").select("email_status").ilike("email", likeExact).neq("email_status", "active").limit(1).maybeSingle(),
-        admin.from("applications").select("email_status").ilike("email", likeExact).neq("email_status", "active").limit(1).maybeSingle(),
-      ]);
-      if (prof || app) {
-        await logEmail(admin, tenant, email, "(Passwort-Reset)", null, "failed", "skipped: email_status != active (bounce/complaint suppression)");
-        return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-    } catch (e) {
-      console.warn("suppression-check failed (continuing):", e);
-    }
-
-    const portalHost = `portal.${tenant.primary_domain ?? tenant.domain}`;
-    const redirectTo = `https://${portalHost}/reset-password`;
-
-    // Recovery-Link generieren — wir nehmen den hashed_token und bauen den Link
-    // selbst auf die Tenant-Domain, damit der Supabase-Auth-Host (api.…) NICHT
-    // in der Mail erscheint. Die /reset-password-Seite ruft dann verifyOtp().
-    let actionLink: string | null = null;
-    try {
-      const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email, options: { redirectTo } } as any);
-      if (error) {
-        // user_not_found etc. → ok-Antwort, kein Send
-        await logEmail(admin, tenant, email, "(Passwort-Reset)", null, "failed", `skipped: kein Recovery-Link (${error.message ?? "user_not_found"})`);
-        return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-      const hashed = (data as any)?.properties?.hashed_token ?? null;
-      if (hashed) {
-        actionLink = `${redirectTo}?token_hash=${encodeURIComponent(hashed)}&type=recovery`;
-      }
-    } catch (e: any) {
-      await logEmail(admin, tenant, email, "(Passwort-Reset)", null, "failed", `generateLink exception: ${String(e?.message ?? e).slice(0, 300)}`);
-      return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-    if (!actionLink) {
-      await logEmail(admin, tenant, email, "(Passwort-Reset)", null, "failed", "hashed_token fehlt — kein Recovery-Link erzeugt");
-      return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
-    // First-Name aus profiles (optional)
-    let firstName = "";
-    try {
-      const { data: users } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
-      const u = (users?.users ?? []).find((x: any) => (x.email ?? "").toLowerCase() === email);
-      if (u) {
-        const { data: prof } = await admin.from("profiles").select("full_name").eq("user_id", u.id).maybeSingle();
-        firstName = (prof?.full_name ?? "").split(" ")[0] ?? "";
-      }
-    } catch {}
 
     // Versand ausschließlich über Resend mit fester Absender-Domain.
     // Schlüssel: zuerst der im Portal hinterlegte (Einstellungen → E-Mail), sonst das Function-Secret.
@@ -230,8 +181,65 @@ serve(async (req) => {
     }
     if (!resendKey || !fromHeader) {
       await logEmail(admin, tenant, email, "(Passwort-Reset)", null, "failed", "Resend-Schlüssel oder Absender der Firma fehlt (Einstellungen → E-Mail)");
-      return new Response(JSON.stringify({ ok: true, warn: "resend_missing" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return unavailable();
     }
+
+    // Bounce-Suppression: Empfänger mit email_status != 'active' überspringen.
+    // Schützt Sender-Reputation. Antwort bleibt ok (keine Enumeration).
+    // Adresse wörtlich vergleichen (kein Suchmuster) und nach außen nie verraten, ob sie gesperrt ist.
+    const likeExact = email.replace(/[\\%_]/g, (c: string) => `\\${c}`);
+    try {
+      const [{ data: prof }, { data: app }] = await Promise.all([
+        admin.from("profiles").select("email_status").ilike("email", likeExact).neq("email_status", "active").limit(1).maybeSingle(),
+        admin.from("applications").select("email_status").ilike("email", likeExact).neq("email_status", "active").limit(1).maybeSingle(),
+      ]);
+      if (prof || app) {
+        await logEmail(admin, tenant, email, "(Passwort-Reset)", null, "failed", "skipped: email_status != active (bounce/complaint suppression)");
+        return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+    } catch (e) {
+      console.warn("suppression-check failed (continuing):", e);
+    }
+
+    const portalHost = `portal.${tenant.primary_domain ?? tenant.domain}`;
+    const redirectTo = `https://${portalHost}/reset-password`;
+
+    // Recovery-Link generieren — wir nehmen den hashed_token und bauen den Link
+    // selbst auf die Tenant-Domain, damit der Supabase-Auth-Host (api.…) NICHT
+    // in der Mail erscheint. Die /reset-password-Seite ruft dann verifyOtp().
+    let actionLink: string | null = null;
+    let userId: string | null = null;
+    try {
+      const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email, options: { redirectTo } } as any);
+      if (error) {
+        // user_not_found etc. → ok-Antwort, kein Send
+        await logEmail(admin, tenant, email, "(Passwort-Reset)", null, "failed", `skipped: kein Recovery-Link (${error.message ?? "user_not_found"})`);
+        return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      userId = (data as any)?.user?.id ?? null;
+      const hashed = (data as any)?.properties?.hashed_token ?? null;
+      if (hashed) {
+        actionLink = `${redirectTo}?token_hash=${encodeURIComponent(hashed)}&type=recovery`;
+      }
+    } catch (e: any) {
+      await logEmail(admin, tenant, email, "(Passwort-Reset)", null, "failed", `generateLink exception: ${String(e?.message ?? e).slice(0, 300)}`);
+      return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    if (!actionLink) {
+      await logEmail(admin, tenant, email, "(Passwort-Reset)", null, "failed", "hashed_token fehlt — kein Recovery-Link erzeugt");
+      return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    // Vorname und Profil (für die Zuordnung im Postfach) – optional
+    let firstName = "";
+    let profileId: string | null = null;
+    try {
+      if (userId) {
+        const { data: prof } = await admin.from("profiles").select("id, full_name").eq("user_id", userId).maybeSingle();
+        firstName = (prof?.full_name ?? "").split(" ")[0] ?? "";
+        profileId = prof?.id ?? null;
+      }
+    } catch {}
 
     const subjectTpl = tenant.reset_email_subject || DEFAULT_SUBJECT;
     const bodyTpl = tenant.reset_email_body || DEFAULT_BODY;
@@ -256,8 +264,8 @@ serve(async (req) => {
     const allowance = await guardSend({
       admin, tenantId: tenant.id ?? null, templateName: "password_reset",
       recipient: email, kind: "transactional", senderEmail,
-      // Mail-los-Modus gilt ausnahmslos — auch Passwort-Reset-Mails werden
-      // nicht verschickt. Zugang wird bei Bedarf manuell wiederhergestellt.
+      // Konto-Wiederherstellung ist die einzige Ausnahme von der alten Versandsperre.
+      bypassMailless: true,
       metadata: { source: "send-password-reset", tenant_name: tenant.name ?? null },
     });
     if (!allowance.allowed) {
@@ -290,6 +298,17 @@ serve(async (req) => {
         await finishEmailClaim(admin, claim, { status: "failed", error: `resend ${res.status}: ${resBody.slice(0, 300)}`, metadata: { source: "send-password-reset", provider: "resend", user_initiated: true } });
       } else {
         await finishEmailClaim(admin, claim, { status: "sent", metadata: { source: "send-password-reset", provider: "resend", user_initiated: true } });
+        // Kopie im Postfach, damit der Versand dort unter „Gesendet“ nachvollziehbar ist.
+        try {
+          let providerId: string | null = null;
+          try { providerId = JSON.parse(resBody)?.id ?? null; } catch {}
+          const { error: boxError } = await admin.from("lead_messages").insert(
+            resetMailboxRow({ tenantId: tenant.id ?? null, senderEmail, recipient: email, subject, profileId, providerId }),
+          );
+          if (boxError) console.warn("send-password-reset: Postfach-Eintrag fehlgeschlagen:", boxError.message);
+        } catch (e) {
+          console.warn("send-password-reset: Postfach-Eintrag fehlgeschlagen:", e);
+        }
       }
     } catch (err: any) {
       console.error("send-password-reset Resend failed", err);

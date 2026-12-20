@@ -96,13 +96,15 @@ function LoginPage() {
     setAuthError(null);
     setResetBusy(true);
     try {
-      const { error } = await supabase.functions.invoke("send-password-reset", {
+      const { data, error } = await supabase.functions.invoke("send-password-reset", {
         body: { email: mail, host: window.location.hostname },
       });
       if (error) throw error;
+      // Der Server meldet ehrlich, wenn der Versand gerade grundsätzlich nicht möglich ist.
+      if ((data as { ok?: boolean } | null)?.ok === false) throw new Error("mail_unavailable");
       setResetSent(true);
     } catch {
-      setAuthError("Die Mail konnte gerade nicht verschickt werden. Bitte versuch es gleich nochmal oder schreib uns.");
+      setAuthError("Die Mail konnte nicht verschickt werden – es ist keine E-Mail rausgegangen. Bitte versuch es später nochmal oder schreib uns.");
     } finally {
       setResetBusy(false);
     }
