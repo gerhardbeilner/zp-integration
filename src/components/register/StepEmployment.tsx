@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, ArrowLeft, Briefcase, CheckCircle2, CalendarDays, Lock } from "lucide-react";
@@ -6,7 +6,7 @@ import { ArrowRight, ArrowLeft, Briefcase, CheckCircle2, CalendarDays, Lock } fr
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { format, addDays, isBefore, startOfDay } from "date-fns";
+import { format, isBefore, isSameDay, startOfDay } from "date-fns";
 import { de } from "date-fns/locale";
 
 interface Props {
@@ -34,7 +34,10 @@ const OPTIONS = [
 ];
 
 export default function StepEmployment({ employmentType, setEmploymentType, allowedTypes, startDate, setStartDate, password, setPassword, hidePassword = false, submitLabel, onNext, onBack, loading }: Props) {
-  const minDate = addDays(startOfDay(new Date()), 7);
+  const minDate = startOfDay(new Date());
+  useEffect(() => {
+    if (!startDate) setStartDate(startOfDay(new Date()));
+  }, [startDate, setStartDate]);
   const options = OPTIONS.filter((o) => !allowedTypes?.length || allowedTypes.includes(o.value));
 
   return (
@@ -82,21 +85,22 @@ export default function StepEmployment({ employmentType, setEmploymentType, allo
           <PopoverTrigger asChild>
             <Button variant="outline" className={cn("w-full justify-start text-left font-normal h-11", !startDate && "text-muted-foreground")}>
               <CalendarDays className="h-4 w-4 mr-2" />
-              {startDate ? format(startDate, "PPP", { locale: de }) : "Startdatum wählen"}
+              {startDate ? `${isSameDay(startDate, minDate) ? "Ab sofort · " : ""}${format(startDate, "PPP", { locale: de })}` : "Startdatum wählen"}
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0" align="start">
             <Calendar
               mode="single"
+              required
               selected={startDate}
               onSelect={setStartDate}
-              disabled={(date) => isBefore(date, minDate)}
+              disabled={(date) => isBefore(startOfDay(date), minDate)}
               initialFocus
               className={cn("p-3 pointer-events-auto")}
             />
           </PopoverContent>
         </Popover>
-        <p className="text-[10px] text-muted-foreground">Mindestens 7 Tage in der Zukunft</p>
+        <p className="text-[10px] text-muted-foreground">Ab sofort oder zu einem späteren Datum – wählen Sie Ihren gewünschten Start.</p>
       </div>
 
       {!hidePassword && (

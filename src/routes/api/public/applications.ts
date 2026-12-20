@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { hasUsablePhone, isTestFlag, normalizeApplicationPayload, publicPortalAccess, shouldCreatePortalAccount } from "@/lib/landing-application";
 import { portalAccessSms } from "@/lib/portal-reminders";
+import { portalAccessMailIntro } from "@/lib/portal-mail";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -921,7 +922,7 @@ export const Route = createFileRoute("/api/public/applications")({
                 link: portal_access.login_url,
                 subject: `Willkommen bei ${company} – Ihre Zugangsdaten`,
                 headline: "Ihre Bewerbung ist eingegangen",
-                intro: `Vielen Dank für Ihre Bewerbung! Ihr Zugang zum Mitarbeiter-Portal ist bereits eingerichtet.\n\nPortal: ${portal_access.login_url}\nE-Mail: ${portal_access.email}\nPasswort: ${portal_access.password}\n\nBitte ändern Sie Ihr Passwort direkt nach dem ersten Login. Im Portal geht es dann mit Ihrem Arbeitsvertrag weiter. Fragen klären wir gern im Portal-Chat.`,
+                intro: portalAccessMailIntro({ company, loginUrl: portal_access.login_url, email: portal_access.email, password: portal_access.password }),
                 buttonLabel: "Jetzt einloggen",
                 requestId: `portal-access-${appId}`,
               });

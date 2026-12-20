@@ -3,6 +3,7 @@ import { createPortalAccountForApplication } from "./portal-account.server";
 import { sendPortalMail } from "./portal-mail.server";
 import { sendCompanySms } from "./sms.server";
 import { portalBaseFromTenantRow } from "./portal-notify.server";
+import { portalAccessMailIntro } from "./portal-mail";
 
 /** One contact per invocation: bounded work, no fire-and-forget or automatic RPC retries. */
 export async function importApplicant(db: any, raw: unknown): Promise<ApplicantImportResult> {
@@ -49,7 +50,7 @@ export async function importApplicant(db: any, raw: unknown): Promise<ApplicantI
   const mail = await sendPortalMail({
     to: row.email, fullName, tenantId, applicationId: application.id, link: access.login_url,
     subject: `Willkommen bei ${company} – Ihre Zugangsdaten`, headline: "Ihr Portal-Zugang ist eingerichtet",
-    intro: `Guten Tag ${row.firstName},\n\nIhr Zugang zum Mitarbeiter-Portal von ${company} ist eingerichtet.\n\nPortal: ${access.login_url}\nE-Mail: ${access.email}\nPasswort: ${access.password}\n\nBitte ändern Sie Ihr Passwort nach dem ersten Login. Im Portal vervollständigen Sie Ihren Arbeitsvertrag und laden Ihren Ausweis hoch. Ihre Freischaltung als Mitarbeiter erfolgt danach durch unser Team. Bei Fragen nutzen Sie den Portal-Chat.`,
+    intro: portalAccessMailIntro({ company, loginUrl: access.login_url, email: access.email, password: access.password }),
     buttonLabel: "Jetzt einloggen", requestId: `portal-access-${application.id}`,
   }).catch(() => ({ ok: false }));
   const sms = await sendCompanySms(db, {

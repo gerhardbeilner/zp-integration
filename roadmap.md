@@ -21,7 +21,15 @@
 - [ ] Auf dem Server ausliefern und mit einer echten Testbewerbung prüfen — wartet auf Deploy durch den Inhaber (kein Serverzugang von hier).
 - [x] Absender je Firma automatisch (eigener Eintrag → Kontakt-E-Mail der Firma → info@Domain); keine Pflicht-Eingabe mehr.
 - [x] Vertrag, Ausweis und Einführung auf Handy und Laptop geprüft und aufgeräumt (Ränder, kurzer Kopf, kein Bankdaten-Hinweis vor Abschluss).
-- [ ] Anrede im Portal vereinheitlichen (du/Sie gemischt) — wartet auf Antwort des Inhabers.
+- [ ] Anrede im Portal selbst prüfen — Inhaber hat die automatische Umstellung abgebrochen und übernimmt die Prüfung.
 - [ ] SMS-Anbieter anbinden — wartet auf Entscheidung des Inhabers; bis dahin Versand nur per E-Mail.
 - [ ] WhatsApp-Nummer je Firma unter Einstellungen → WhatsApp eintragen — Aufgabe des Inhabers.
 - [ ] Sicherheits- und Fehlerprüfung vor dem Deploy — vom Inhaber für den Schluss vorgesehen.
+
+# Orientierung für neue Mitarbeiter
+
+- [x] Zugangsdaten-E-Mail für Landingpage und Import um die drei nächsten Schritte ergänzen.
+- [x] Gewünschtes Startdatum ab heute ermöglichen und „Ab sofort“ vorauswählen; vorhandene Auswahl erhalten.
+- [x] Freischaltungs-E-Mail um Anleitung zum ersten Auftrag und Hilfe ergänzen.
+- [x] Änderungen mit 395 Portaltests, Handy-/Desktopvorschau und unabhängiger Prüfung kontrollieren.
+- [ ] Neue E-Mail-Texte und Startdatum auf dem eigenen Server ausliefern — wartet auf Deploy durch den Inhaber.

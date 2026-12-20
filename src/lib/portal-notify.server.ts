@@ -1,6 +1,7 @@
 import { sendCompanySms } from "./sms.server";
 import { sendPortalMail } from "./portal-mail.server";
 import { decideStartTask, activationLink } from "./start-task";
+import { portalActivationMailIntro } from "./portal-mail";
 
 export function portalBaseFromTenantRow(t: { primary_domain?: string | null; domain?: string | null } | null): string | null {
   const domain = String(t?.primary_domain ?? t?.domain ?? "").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "").replace(/^portal\./, "");
@@ -42,7 +43,7 @@ export async function notifyActivated(userId: string) {
     to: ctx.email, fullName: ctx.profile.full_name ?? "", tenantId: ctx.profile.tenant_id, link,
     subject: `Willkommen im Team von ${ctx.company}!`,
     headline: "Sie sind freigeschaltet",
-    intro: `${first ? `Hallo ${first}, ` : ""}herzlich willkommen im Team! Ihr Zugang ist jetzt vollständig freigeschaltet. ${assignmentId ? "Ihr erster Auftrag wartet schon auf Sie." : "Ihren ersten Auftrag finden Sie im Portal."}`,
+    intro: portalActivationMailIntro(first, !!assignmentId),
     buttonLabel: assignmentId ? "Ersten Auftrag starten" : "Zum Portal",
     requestId: `activated-${userId}`,
   });
