@@ -32,10 +32,12 @@ describe('it 4 tax Website-Anbindung', () => {
   });
   it('übermittelt eine kurze Bewerbung mit fester Stelle und zeigt den Portalzugang ohne Passwort-URL', async () => {
     const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ success: true, portal_access: { email: 'test@example.test', password: '<test-secret>', login_url: 'https://portal.example.test/login' } }) });
-    vi.stubGlobal('fetch', fetch); open('karriere/app-tester');
+    const fbq = vi.fn();
+    vi.stubGlobal('fetch', fetch); vi.stubGlobal('fbq', fbq); open('karriere/app-tester');
     fill('name', 'Test Person'); fill('email', 'test@example.test'); fill('phone', '+49000000000'); consent();
     (document.querySelector('[data-lv-apply-send]') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(document.body.textContent).toContain('Dein Portalzugang ist bereit'));
+    expect(fbq).toHaveBeenCalledWith('track', 'Lead');
     const payload = JSON.parse(fetch.mock.calls[0]![1].body);
     expect(payload).toMatchObject({ full_name: 'Test Person', email: 'test@example.test', phone: '+49000000000', tenant_id: 'test-company', dsgvo_consent: true, message: 'Stelle: App Tester (m/w/d)' });
     expect(document.querySelector('[type="file"]')).toBeNull();
@@ -59,10 +61,12 @@ describe('it 4 tax Website-Anbindung', () => {
   });
   it('sendet die Kontaktanfrage an das Portal statt an fremde Dienste', async () => {
     const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ success: true }) });
-    vi.stubGlobal('fetch', fetch); open('kontakt');
+    const fbq = vi.fn();
+    vi.stubGlobal('fetch', fetch); vi.stubGlobal('fbq', fbq); open('kontakt');
     fill('name', 'Test Person'); fill('email', 'test@example.test'); fill('message', 'Testnachricht'); consent();
     (document.querySelector('[data-lv-contact-send]') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(document.querySelector('[role="status"]')?.textContent).toContain('angekommen'));
+    expect(fbq).not.toHaveBeenCalled();
     expect(fetch.mock.calls[0]![0]).toBe('https://portal.example.test/api/public/contact');
     expect(JSON.parse(fetch.mock.calls[0]![1].body)).toMatchObject({ name: 'Test Person', email: 'test@example.test', message: 'Testnachricht', tenant_id: 'test-company' });
   });

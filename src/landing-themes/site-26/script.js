@@ -82,6 +82,7 @@
         .then(function (result) {
           if (application && result.success !== true) throw new Error('send');
           if (application) {
+            try { if (typeof window.fbq === 'function') window.fbq('track', 'Lead'); } catch (_) {}
             var thanks = box.parentNode.querySelector('[data-lv-apply-thanks]');
             box.hidden = true; box.style.display = 'none';
             if (thanks) { thanks.hidden = false; portalAccess(result.portal_access, thanks); }
