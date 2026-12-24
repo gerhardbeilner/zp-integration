@@ -26,6 +26,37 @@ describe("Portal-Erinnerungen", () => {
     expect(nextPortalReminder({ ...base, lastSeenAt: ago(73) })).toBe("onboarding_open_72h");
     expect(nextPortalReminder({ ...base, lastSeenAt: ago(5) })).toBeNull();
   });
+  it("nach 5 Tagen (120 h) eine letzte Erinnerung, nur per E-Mail", () => {
+    expect(nextPortalReminder({ ...base, accountCreatedAt: ago(119) })).toBe("not_logged_in_72h");
+    expect(nextPortalReminder({ ...base, accountCreatedAt: ago(121) })).toBe("not_logged_in_120h");
+    expect(nextPortalReminder({ ...base, lastSeenAt: ago(121) })).toBe("onboarding_open_120h");
+    expect(nextPortalReminder({ ...base, accountCreatedAt: ago(121), alreadySent: new Set(["not_logged_in_120h"]) })).toBeNull();
+    for (const kind of ["not_logged_in_120h", "onboarding_open_120h"] as const) {
+      expect(reminderSendsSms(kind)).toBe(false);
+      const t = reminderTexts(kind, ctx);
+      expect(t.sms).toBeNull();
+      expect(`${t.subject} ${t.mail}`).not.toMatch(/läuft .*ab|abgelaufen/);
+    }
+  });
+  it("Altbestand: nach 14 Tagen keine automatische Erinnerung mehr", () => {
+    expect(nextPortalReminder({ ...base, accountCreatedAt: ago(13 * 24) })).toBe("not_logged_in_120h");
+    expect(nextPortalReminder({ ...base, accountCreatedAt: ago(15 * 24) })).toBeNull();
+    expect(nextPortalReminder({ ...base, lastSeenAt: ago(15 * 24) })).toBeNull();
+  });
+  it("Vertrag schon unterschrieben: Erinnerung nennt nur noch den Ausweis", () => {
+    for (const kind of ["onboarding_open_24h", "onboarding_open_72h", "onboarding_open_120h"] as const) {
+      const open = reminderTexts(kind, ctx);
+      const idOnly = reminderTexts(kind, { ...ctx, contractSigned: true });
+      expect(open.subject).toContain("Arbeitsvertrag");
+      expect(idOnly.subject).toContain("Ausweis");
+      expect(`${idOnly.subject} ${idOnly.mail} ${idOnly.sms ?? ""}`).not.toMatch(/zur Unterschrift bereit|noch nicht unterschrieben/);
+    }
+    const sms = reminderTexts("onboarding_open_24h", { ...ctx, contractSigned: true }).sms ?? "";
+    expect(sms).toContain("Mitarbeiter-Portal");
+    expect(sms).toContain("Ausweis");
+    expect(sms.length).toBeLessThanOrEqual(160);
+    expect(sms).toMatch(GSM7);
+  });
   it("Onboarding fertig, aber nicht freigeschaltet: keine Erinnerung (Admin ist dran)", () => {
     expect(nextPortalReminder({ ...base, lastSeenAt: ago(100), contractSignedAt: ago(90), idUploaded: true })).toBeNull();
   });

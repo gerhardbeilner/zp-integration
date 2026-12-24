@@ -8,7 +8,7 @@ const json = (data: unknown, status = 200) =>
 
 /**
  * Portal-Erinnerungen für Bewerber mit Konto bis zum fertigen Onboarding:
- * nach 24 h Mail + SMS, nach 72 h nur noch Mail. Freigeschaltete Mitarbeiter bekommen keine.
+ * nach 24 h Mail + SMS, nach 72 h und 120 h nur noch Mail (Text je nach fehlendem Schritt). Freigeschaltete Mitarbeiter bekommen keine.
  * Aufruf per Crontab (alle 15 Min.) mit ?key=CRON_SECRET. Nur 8–21 Uhr deutscher Zeit.
  */
 export const Route = createFileRoute("/api/public/portal-reminders-cron")({
@@ -71,7 +71,7 @@ export const Route = createFileRoute("/api/public/portal-reminders-cron")({
           if (!ctx) continue;
           const first = String(p.full_name ?? "").split(/\s+/)[0] ?? "";
           const link = `${ctx.base}/login`;
-          const t = reminderTexts(kind, { company: ctx.company, loginUrl: link, firstName: first });
+          const t = reminderTexts(kind, { company: ctx.company, loginUrl: link, firstName: first, contractSigned: !!p.contract_signed_at });
           await sendPortalMail({
             to: ctx.email, fullName: p.full_name ?? "", tenantId: p.tenant_id, link,
             subject: t.subject, headline: t.subject, intro: t.mail, buttonLabel: t.button,

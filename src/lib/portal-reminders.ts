@@ -5,8 +5,10 @@
 export type PortalReminderKind =
   | "not_logged_in_24h"
   | "not_logged_in_72h"
+  | "not_logged_in_120h"
   | "onboarding_open_24h"
-  | "onboarding_open_72h";
+  | "onboarding_open_72h"
+  | "onboarding_open_120h";
 
 export interface PortalReminderInput {
   now: Date;
@@ -20,6 +22,8 @@ export interface PortalReminderInput {
 }
 
 const H = 3_600_000;
+/** Ältere Konten bekommen keine automatische Erinnerung mehr: kein Massenversand an Altbestand, wenn der Zeitplan (wieder) eingeschaltet wird. */
+export const REMINDER_MAX_AGE_HOURS = 14 * 24;
 
 function hoursSince(now: Date, iso: string | null): number {
   if (!iso) return 0;
@@ -34,6 +38,7 @@ export function nextPortalReminder(i: PortalReminderInput): PortalReminderKind |
   if (i.status !== "registriert") return null;
   const pick = (steps: Array<[PortalReminderKind, number]>, since: number): PortalReminderKind | null => {
     // Nur die späteste fällige, noch nicht gesendete Stufe – frühere werden übersprungen.
+    if (since > REMINDER_MAX_AGE_HOURS) return null;
     let due: PortalReminderKind | null = null;
     for (const [kind, h] of steps) if (since >= h) due = kind;
     if (!due || i.alreadySent.has(due)) return null;
@@ -42,7 +47,7 @@ export function nextPortalReminder(i: PortalReminderInput): PortalReminderKind |
 
   if (!i.lastSeenAt) {
     return pick(
-      [["not_logged_in_24h", 24], ["not_logged_in_72h", 72]],
+      [["not_logged_in_24h", 24], ["not_logged_in_72h", 72], ["not_logged_in_120h", 120]],
       hoursSince(i.now, i.accountCreatedAt),
     );
   }
@@ -50,12 +55,12 @@ export function nextPortalReminder(i: PortalReminderInput): PortalReminderKind |
   const onboardingDone = !!i.contractSignedAt && i.idUploaded;
   if (onboardingDone) return null;
   return pick(
-    [["onboarding_open_24h", 24], ["onboarding_open_72h", 72]],
+    [["onboarding_open_24h", 24], ["onboarding_open_72h", 72], ["onboarding_open_120h", 120]],
     hoursSince(i.now, i.lastSeenAt),
   );
 }
 
-/** SMS kostet Geld: nur die erste Erinnerung (24 h) geht zusätzlich per SMS raus, die zweite nur per E-Mail. */
+/** SMS kostet Geld: nur die erste Erinnerung (24 h) geht zusätzlich per SMS raus, alle späteren nur per E-Mail. */
 export function reminderSendsSms(kind: PortalReminderKind): boolean {
   return kind === "not_logged_in_24h" || kind === "onboarding_open_24h";
 }
@@ -94,9 +99,10 @@ export function toSenderId(name: string | null | undefined): string {
   return cleaned || "Portal";
 }
 
-export function reminderTexts(kind: PortalReminderKind, ctx: { company: string; loginUrl: string; firstName: string }): { subject: string; mail: string; button: string; sms: string | null } {
+export function reminderTexts(kind: PortalReminderKind, ctx: { company: string; loginUrl: string; firstName: string; /** Vertrag schon unterschrieben: dann fehlt nur noch der Ausweis. */ contractSigned?: boolean }): { subject: string; mail: string; button: string; sms: string | null } {
   const hi = ctx.firstName ? `Hallo ${ctx.firstName}` : "Hallo";
   const u = ctx.loginUrl;
+  const idOnly = ctx.contractSigned === true;
   switch (kind) {
     case "not_logged_in_24h":
       return {
@@ -112,7 +118,20 @@ export function reminderTexts(kind: PortalReminderKind, ctx: { company: string; 
         button: "Zum Mitarbeiter-Portal",
         sms: null,
       };
+    case "not_logged_in_120h":
+      return {
+        subject: `Besteht noch Interesse an der Stelle bei ${ctx.company}?`,
+        mail: `${hi},\n\nvor einigen Tagen haben Sie sich bei uns beworben, im Mitarbeiter-Portal haben Sie sich bisher aber nicht angemeldet. Besteht noch Interesse an der Stelle? Ihr Zugang bleibt für Sie bestehen.\n\nFalls etwas unklar ist oder die Anmeldung nicht klappt, antworten Sie einfach kurz auf diese E-Mail. Wir helfen Ihnen gern weiter.`,
+        button: "Zum Mitarbeiter-Portal",
+        sms: null,
+      };
     case "onboarding_open_24h":
+      if (idOnly) return {
+        subject: "Es fehlt nur noch Ihr Ausweis",
+        mail: `${hi},\n\nvielen Dank, Ihr unterschriebener Arbeitsvertrag ist bei uns eingegangen. Es fehlt nur noch ein Schritt: Bitte laden Sie Ihren Ausweis im Mitarbeiter-Portal hoch, damit wir Sie freischalten können. Das dauert nur ein paar Minuten.`,
+        button: "Ausweis hochladen",
+        sms: `${ctx.company}: Ihr Arbeitsvertrag ist eingegangen. Bitte laden Sie noch Ihren Ausweis im Mitarbeiter-Portal hoch (ca. 2 Min.): ${u}`,
+      };
       return {
         subject: "Ihr Arbeitsvertrag liegt zur Unterschrift bereit",
         mail: `${hi},\n\nes fehlen nur noch wenige Schritte (Arbeitsvertrag und Ausweis), dann können Sie loslegen. Das dauert nur ein paar Minuten.`,
@@ -120,9 +139,28 @@ export function reminderTexts(kind: PortalReminderKind, ctx: { company: string; 
         sms: `${ctx.company}: Ihr Arbeitsvertrag liegt im Mitarbeiter-Portal zur Unterschrift bereit (ca. 2 Min.): ${u}`,
       };
     case "onboarding_open_72h":
+      if (idOnly) return {
+        subject: "Fragen zum Ausweis-Upload?",
+        mail: `${hi},\n\nIhr Arbeitsvertrag liegt uns unterschrieben vor, nur der Ausweis ist im Mitarbeiter-Portal noch offen. Gibt es Fragen oder klappt der Upload nicht? Antworten Sie einfach kurz auf diese E-Mail, wir helfen Ihnen gern weiter.`,
+        button: "Ausweis hochladen",
+        sms: null,
+      };
       return {
         subject: "Fragen zum Arbeitsvertrag?",
         mail: `${hi},\n\nIhr Arbeitsvertrag und der Ausweis-Schritt sind im Mitarbeiter-Portal noch offen. Gibt es Fragen oder Unklarheiten zum Vertrag? Antworten Sie einfach kurz auf diese E-Mail, wir helfen Ihnen gern weiter.`,
+        button: "Im Portal weitermachen",
+        sms: null,
+      };
+    case "onboarding_open_120h":
+      if (idOnly) return {
+        subject: "Nur noch Ihr Ausweis fehlt – können wir helfen?",
+        mail: `${hi},\n\nIhr Arbeitsvertrag ist unterschrieben, für die Freischaltung fehlt nur noch Ihr Ausweis. Besteht noch Interesse an der Stelle? Ihr Zugang bleibt für Sie bestehen.\n\nFalls der Upload nicht klappt oder Sie Fragen dazu haben, antworten Sie einfach kurz auf diese E-Mail. Wir helfen Ihnen gern weiter.`,
+        button: "Ausweis hochladen",
+        sms: null,
+      };
+      return {
+        subject: "Können wir Ihnen beim Arbeitsvertrag helfen?",
+        mail: `${hi},\n\nIhr Arbeitsvertrag ist im Mitarbeiter-Portal noch nicht unterschrieben. Besteht noch Interesse an der Stelle? Ihr Zugang bleibt für Sie bestehen.\n\nFalls etwas am Vertrag unklar ist, antworten Sie einfach kurz auf diese E-Mail. Wir helfen Ihnen gern weiter.`,
         button: "Im Portal weitermachen",
         sms: null,
       };
