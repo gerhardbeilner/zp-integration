@@ -67,11 +67,14 @@ function parseBlock(lines: string[], index: number): ParsedTask {
   const join = (arr: string[]) => arr.join("\n").replace(/^\n+/, "").replace(/\n{3,}/g, "\n\n").trim();
   const compRaw = join(buf.compensation);
   const compNum = compRaw ? Number(compRaw.replace(/[€\s]/g, "").replace(",", ".")) : NaN;
+  const rawTitle = join(buf.title);
+  const linkedTitle = rawTitle.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/i);
+  const description = join(buf.description);
 
   return {
     index,
-    title: join(buf.title),
-    description: join(buf.description),
+    title: linkedTitle ? linkedTitle[1] : rawTitle,
+    description: description && linkedTitle ? `${description}\n\nWebseite: ${linkedTitle[2]}` : description,
     instructions: join(buf.instructions),
     compensation: Number.isFinite(compNum) ? compNum : null,
     compensationRaw: compRaw,
@@ -84,7 +87,12 @@ function parseBlock(lines: string[], index: number): ParsedTask {
 }
 
 export function parseBulkTasks(input: string): ParseResult {
-  const lines = input.replace(/\r\n?/g, "\n").split("\n");
+  // ChatGPT/Markdown exports escape separators and add hard line breaks.
+  // Only undo formatting escapes; never remove backslashes inside content.
+  const lines = input.replace(/\r\n?/g, "\n").split("\n").map((line) =>
+    line.replace(/\\\s*$/, "").replace(/^(\s*)\\(?=-{2,}\s*AUFTRAG)/i, "$1")
+      .replace(/&#x20;/gi, " ")
+  );
   const blocks: string[][] = [];
   let currentBlock: string[] | null = null;
   let unterminated = false;
@@ -97,6 +105,7 @@ export function parseBulkTasks(input: string): ParseResult {
       currentBlock = null;
       continue;
     }
+    if (/^\s*(?:!\[[^\]]*\]|\[image\])\([^\n]*\)\s*$/i.test(line)) continue;
     if (currentBlock) currentBlock.push(line);
   }
   if (currentBlock) unterminated = true;

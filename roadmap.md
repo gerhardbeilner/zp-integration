@@ -1,5 +1,11 @@
 # ZIP-Import
 
+## Auftragsimport und Postfach
+- [x] ChatGPT-Markdown beim Auftragsimport bereinigen, Zieladressen erhalten.
+- [x] E-Mail-Duplikatprüfung in kleinere Pakete teilen und HTML-Fehler durch kurze Hinweise ersetzen.
+- [x] 17 gezielte Tests bestanden; Originaldatei mit 50 Aufträgen und Postfach-Neuladen im Browser mit isolierten Testantworten geprüft.
+- [ ] Auf eigenem Server ausliefern und „Neue Mails abrufen“ live prüfen — wartet auf Deploy und autorisierten Serverzugang.
+
 - [x] Serverdateien bytegenau mit der ZIP abgleichen und Originalpfade für Deploy wiederherstellen.
 - [x] Testpfade wieder an die Originalstruktur anpassen und Auslieferung über GitHub dokumentieren.
 - [ ] GitHub-Verbindung herstellen und neue Repository-Adresse beim Server-Deploy verwenden — wartet auf den Projekteigentümer in Projekteinstellungen → Git.

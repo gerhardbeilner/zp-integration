@@ -1,6 +1,7 @@
 // Serverseitiger Lead-Versand über Resend + Verarbeitung der Resend-Webhooks.
 import { escapeLike, hasWildcard, orIlikeExact } from "@/lib/like-escape";
 import { checkInboundAttachment, MAX_INBOUND_ATTACHMENT_BYTES } from "@/lib/mail-attachment-policy";
+import { mailSyncError } from "./mail-sync-error";
 import { berlinStartOfDay, mailAddressVariants, resolveTenantFromRecipient } from "./lead-mailing";
 import {
   leadAllowance,
@@ -374,6 +375,15 @@ export function pickNewReceived(items: any[], existingIds: Set<string>, sinceMs:
 
 /** Holt eingegangene Mails direkt aus Resend (Fallback, falls der Webhook nichts liefert). */
 export async function syncReceivedEmails(days = 15): Promise<{ fetched: number; stored: number; error?: string }> {
+  try {
+    return await syncReceivedEmailsInternal(days);
+  } catch (error) {
+    console.error("[resend-sync] unexpected", mailSyncError(error));
+    return { fetched: 0, stored: 0, error: mailSyncError(error) };
+  }
+}
+
+async function syncReceivedEmailsInternal(days: number): Promise<{ fetched: number; stored: number; error?: string }> {
   const { apiKey } = await loadResendConfig();
   if (!apiKey) return { fetched: 0, stored: 0, error: "Kein Resend-Zugang hinterlegt." };
   const sinceMs = Date.now() - days * 86400000;
@@ -385,7 +395,7 @@ export async function syncReceivedEmails(days = 15): Promise<{ fetched: number; 
     if (!r.ok) {
       const body = await r.text();
       console.error(`[resend-sync] ${r.status}: ${body}`);
-      return { fetched: items.length, stored: 0, error: `Resend antwortete mit ${r.status}: ${body.slice(0, 200)}` };
+      return { fetched: items.length, stored: 0, error: mailSyncError(`Resend antwortete mit ${r.status}: ${body}`) };
     }
     const j = await r.json();
     const list: any[] = j?.data ?? [];
@@ -397,9 +407,13 @@ export async function syncReceivedEmails(days = 15): Promise<{ fetched: number; 
   const db = await admin();
   const ids = items.map((i) => String(i?.id ?? "")).filter(Boolean);
   const existing = new Set<string>();
-  for (let i = 0; i < ids.length; i += 100) {
-    const { data, error } = await db.from("lead_messages").select("provider_id").eq("direction", "in").in("provider_id", ids.slice(i, i + 100));
-    if (error) return { fetched: items.length, stored: 0, error: `Vorhandene Mails konnten nicht geprüft werden: ${error.message}` };
+  // Keep PostgREST query URLs short; a failure still stops all inserts.
+  for (let i = 0; i < ids.length; i += 20) {
+    const { data, error } = await db.from("lead_messages").select("provider_id").eq("direction", "in").in("provider_id", ids.slice(i, i + 20));
+    if (error) {
+      console.error("[resend-sync] existing", error.code, mailSyncError(error.message));
+      return { fetched: items.length, stored: 0, error: mailSyncError(`Vorhandene Mails konnten nicht geprüft werden: ${error.message}`) };
+    }
     for (const row of data ?? []) existing.add(String(row.provider_id));
   }
   const fresh = pickNewReceived(items, existing, sinceMs);
@@ -412,7 +426,7 @@ export async function syncReceivedEmails(days = 15): Promise<{ fetched: number; 
       if (result.stored) stored++;
     } catch (e: any) {
       console.error("[resend-sync] store", it?.id, e?.message ?? e);
-      return { fetched: items.length, stored, error: `${stored} neue Mails gespeichert. ${e?.message ?? "Abruf fehlgeschlagen"} Bitte erneut abrufen.` };
+      return { fetched: items.length, stored, error: `${stored} neue Mails gespeichert. ${mailSyncError(e)}` };
     }
   }
   return { fetched: items.length, stored };

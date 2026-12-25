@@ -17,6 +17,34 @@ beforeEach(() => { vi.clearAllMocks(); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("Postfach-Abruf aus Resend", () => {
+  it("prüft 45 vorhandene Mails in Paketen von höchstens 20 und speichert keine Duplikate", async () => {
+    const items = Array.from({ length: 45 }, (_, i) => ({ id: `mail-${i}`, created_at: new Date().toISOString() }));
+    const batches = [items.slice(0, 20), items.slice(20, 40), items.slice(40)];
+    const chains = batches.map((batch) => dbChain({ data: batch.map((item) => ({ provider_id: item.id })), error: null }));
+    mocks.from.mockReturnValueOnce(dbChain({ data: { resend_api_key: "test-key" } }));
+    for (const chain of chains) mocks.from.mockReturnValueOnce(chain);
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ data: items, has_more: false })));
+    expect(await syncReceivedEmails()).toEqual({ fetched: 45, stored: 0 });
+    chains.forEach((chain, i) => expect(chain.in).toHaveBeenCalledWith("provider_id", batches[i].map((item) => item.id)));
+    expect(mocks.from).toHaveBeenCalledTimes(4);
+  });
+  it("meldet einen 502 ohne HTML, stoppt Inserts und kann beim nächsten Abruf erfolgreich sein", async () => {
+    const item = { id: "mail-1", created_at: new Date().toISOString() };
+    const config = () => dbChain({ data: { resend_api_key: "test-key" } });
+    mocks.from.mockReturnValueOnce(config()).mockReturnValueOnce(dbChain({ error: { message: '<!DOCTYPE html><html><title>502 Bad Gateway</title><body>private IP</body></html>' } }));
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ data: [item], has_more: false })));
+    const failed = await syncReceivedEmails();
+    expect(failed.error).toContain("Verbindungsfehlers (502)");
+    expect(failed.error).not.toMatch(/html|private IP|DOCTYPE/);
+    expect(mocks.from).toHaveBeenCalledTimes(2);
+    mocks.from.mockReturnValueOnce(config()).mockReturnValueOnce(dbChain({ data: [{ provider_id: item.id }] }));
+    expect(await syncReceivedEmails()).toEqual({ fetched: 1, stored: 0 });
+  });
+  it("zeigt auch eine HTML-Fehlerseite von Resend nicht an", async () => {
+    mocks.from.mockReturnValueOnce(dbChain({ data: { resend_api_key: "test-key" } }));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<!DOCTYPE html><html>Bad Gateway</html>", { status: 502 })));
+    expect((await syncReceivedEmails()).error).toContain("Verbindungsfehlers (502)");
+  });
   const now = Date.now();
   const iso = (h: number) => new Date(now - h * 3600000).toISOString();
   it("übernimmt keine bereits gespeicherten Mails", () => {

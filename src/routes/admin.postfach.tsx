@@ -25,6 +25,7 @@ import { MailboxThreadList } from "@/components/mail/MailboxThreadList";
 import { listPortalMailbox, changeMailboxThreads, getPortalMailMessages } from "@/lib/mailbox.functions";
 import type { MailboxFilter, MailboxAction } from "@/lib/mailbox";
 import { MAIL_BLOCK_PREFIX, normalizeMailAddress } from "@/lib/lead-mailing";
+import { mailSyncError } from "@/lib/mail-sync-error";
 async function sendWithOverride(fn: (o: boolean) => Promise<unknown>) {
   try { return await fn(false); } catch (e: any) {
     const msg = String(e?.message ?? "");
@@ -156,13 +157,13 @@ function PostfachPage() {
     setSyncing(true);
     try {
       const r = await syncFn();
-      const notice = r.error ?? (r.stored > 0 ? `${r.stored} neue Mail${r.stored === 1 ? "" : "s"} abgerufen` : "Abruf abgeschlossen – keine neuen eingegangenen Mails.");
+      const notice = r.error ? mailSyncError(r.error) : (r.stored > 0 ? `${r.stored} neue Mail${r.stored === 1 ? "" : "s"} abgerufen` : "Abruf abgeschlossen – keine neuen eingegangenen Mails.");
       setSyncNotice({ error: !!r.error, text: notice });
       if (r.error && manual) toast.error(notice);
       await latestLoad.current();
       await refreshSelected.current();
     } catch (e: any) {
-      const notice = e?.message ?? "Abruf fehlgeschlagen";
+      const notice = mailSyncError(e);
       setSyncNotice({ error: true, text: notice });
       if (manual) toast.error(notice);
     } finally { syncInFlight.current = false; setSyncing(false); }
